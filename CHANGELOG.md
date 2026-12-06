@@ -1,0 +1,17 @@
+Emotes (DaylightUI Plugin) 0.1.0
+================================
+
+Reminder:
+---------
+
+This addon needs DaylightUI. Pick a key for the wheel in `/dui emotes` to get started.
+
+New
+---
+
+* First version: a radial emote wheel in DaylightUI's style. Press your key, click an emote.
+* Hold Shift (or Space, Ctrl or Alt) for your Secondary Emotes.
+* Hold Alt (Option on a Mac) while you pick to leave your target out of the emote.
+* Each set holds 2 to 12 emotes, from any game emote or your own custom ones.
+* A small speaker marks the emotes you can hear.
+* Prefer flicking? Switch the trigger to Hold & release.

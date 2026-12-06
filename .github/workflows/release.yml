@@ -1,0 +1,41 @@
+# Creates a GitHub release when a version tag is pushed: CHANGELOG.md as the notes, the addon zip attached.
+# CurseForge builds from the same tag on its own (see .pkgmeta).
+# Run it by hand (Actions → Release → Run workflow) to make a release for a tag that already exists.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check the version matches the tag
+        run: |
+          VERSION="${TAG#v}"
+          grep -qxF "## Version: $VERSION" Emotes_DaylightUI.toc || { echo "::error::The .toc's Version isn't $VERSION"; exit 1; }
+          head -n 1 CHANGELOG.md | grep -qxF "Emotes (DaylightUI Plugin) $VERSION" || { echo "::error::CHANGELOG.md's heading isn't $VERSION"; exit 1; }
+
+      - name: Build zip and create release
+        run: |
+          VERSION="${TAG#v}"
+          ZIP="Emotes_DaylightUI-$VERSION.zip"
+          # Same contents as a manual zip: no repo-only dotfiles
+          git archive --format=zip --prefix=Emotes_DaylightUI/ -o "$ZIP" HEAD -- . ':!.gitignore' ':!.pkgmeta' ':!.github'
+          gh release create "$TAG" "$ZIP" --title "Emotes (DaylightUI Plugin) $VERSION" --notes-file CHANGELOG.md --verify-tag

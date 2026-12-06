@@ -1,0 +1,6 @@
+<Bindings>
+	<!-- Press opens the emote wheel. In "Hold & release" mode the key-up picks the aimed emote. -->
+	<Binding name="DAYLIGHTUI_EMOTES_WHEEL" runOnUp="true" category="ADDONS">
+		if DaylightUIEmotes_OnKey then DaylightUIEmotes_OnKey(keystate) end
+	</Binding>
+</Bindings>

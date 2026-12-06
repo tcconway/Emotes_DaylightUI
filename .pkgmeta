@@ -1,0 +1,19 @@
+# CurseForge packaging
+package-as: Emotes_DaylightUI
+
+# Use our own release notes instead of a changelog generated from git commits
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Installed along with this addon
+required-dependencies:
+  - daylightui
+
+# The one .toc is kept as written
+enable-toc-creation: no
+
+# Repo-only files to leave out of the download
+ignore:
+  - .gitignore
+  - .github
