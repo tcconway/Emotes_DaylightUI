@@ -36,5 +36,6 @@ Open them with `/dui emotes`, or from Daylight UI's options window under **Plugi
 
 ## License
 
-MIT, see `LICENSE`. Daylight UI is a separate addon with its own license. None of its code or art is
+MIT, see `LICENSE`. Portions of the emote pictures are by [Font Awesome](https://fontawesome.com), under
+CC BY 4.0, see `CREDITS.md`. Daylight UI is a separate addon with its own license. None of its code or art is
 included here.
