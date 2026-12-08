@@ -1,6 +1,8 @@
--- The settings' own drawings (Daylight UI "custom" rows): the key capture row, the two sets'
--- slot editors (each a wheel like the real one) and custom emotes.
--- Everything is drawn with DaylightUI.API widgets so it sits in the page like its own rows.
+-- The settings' own drawings (Daylight UI "custom" rows): the key capture row,
+-- the two sets' slot editors (each a wheel like the real one) and custom
+-- emotes.
+-- Everything is drawn with DaylightUI.API widgets so it sits in the page like
+-- its own rows.
 local _, ns = ...
 if ns.off then return end
 local L, API = ns.L, ns.API
@@ -10,7 +12,8 @@ ns.Editor = Editor
 
 local floor, min, max = math.floor, math.min, math.max
 
--- Daylight UI's rows sit this far in from the card's edges; the custom rows match.
+-- Daylight UI's rows sit this far in from the card's edges; the custom rows
+-- match.
 local PAD = 14
 
 local function ink(name)
@@ -24,7 +27,8 @@ local function text(parent, size, color, justify)
     return fs
 end
 
--- Asks the options window to lay out again after a row changed height (not a promised call).
+-- Asks the options window to lay out again after a row changed height (not a
+-- promised call).
 local function relayout()
     local panel = DaylightUI.OptionsPanel
     if type(panel) == "table" and type(panel.Refresh) == "function" then pcall(panel.Refresh) end
@@ -59,8 +63,8 @@ local function stopCapture(b)
     Editor.UpdateKeyRow()
 end
 
--- A line under the key row after setting a key: why it wasn't used (a clash), or what the
--- key did before. It stays until the next key is set.
+-- A line under the key row after setting a key: why it wasn't used (a clash),
+-- or what the key did before. It stays until the next key is set.
 local keyMessage
 
 local function finishCapture(b, chord)
@@ -84,7 +88,8 @@ function Editor.BuildKeyRow(row)
     row.title = text(row, "body", "TEXT")
     row.title:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -6)
     row.title:SetText(L["Wheel key"])
-    -- The note gets its own line under the buttons, so a narrow card can't overlap them.
+    -- The note gets its own line under the buttons, so a narrow card can't
+    -- overlap them.
     row.note = text(row, "small", "LABEL", "LEFT")
     row.note:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -34)
     row.note:SetPoint("RIGHT", row, "RIGHT", -PAD, 0)
@@ -122,14 +127,15 @@ function Editor.BuildKeyRow(row)
         end
         self.capturing = true
         keyMessage = nil
-        ns.Keys.capturing = true          -- the wheel stays shut while a key is being set
+        -- The wheel stays shut while a key is being set
+        ns.Keys.capturing = true
         pcall(self.SetPropagateKeyboardInput, self, false)
         self:EnableKeyboard(true)
         Editor.UpdateKeyRow()
     end)
-    -- The key is read on its way down but only bound once it's let go, while this button
-    -- still holds the keyboard: otherwise the same press (its repeat or its key-up) would
-    -- reach the new binding and open the wheel.
+    -- The key is read on its way down but only bound once it's let go, while
+    -- this button still holds the keyboard: otherwise the same press (its
+    -- repeat or its key-up) would reach the new binding and open the wheel.
     b:SetScript("OnKeyDown", function(self, key)
         if not self.capturing then return end
         if key == "ESCAPE" then stopCapture(self) return end
@@ -167,7 +173,8 @@ function Editor.BuildKeyRow(row)
     end)
     b:HookScript("OnLeave", function() GameTooltip:Hide() end)
     row.capture = b
-    -- A new Secondary Emotes key, or a key changed under Key Bindings, can bring or lift a clash.
+    -- A new Secondary Emotes key, or a key changed under Key Bindings, can
+    -- bring or lift a clash.
     if not Editor.keyListening then
         Editor.keyListening = true
         ns.OnChanged(function() Editor.UpdateKeyRow() end)
@@ -186,7 +193,8 @@ end
 
 function Editor.KeyRowHeight()
     if not keyWarning() then return 56 end
-    -- The warning may wrap in a half-width card: measure it when it's been drawn.
+    -- The warning may wrap in a half-width card: measure it when it's been
+    -- drawn.
     local h = keyRow and keyRow.warn:IsShown() and keyRow.warn:GetStringHeight() or 24
     return 60 + math.max(12, math.ceil(h))
 end
@@ -209,20 +217,23 @@ function Editor.UpdateKeyRow()
 end
 
 -- ---------------------------------------------------------------------
--- Set editors: one per set (Emotes, Secondary Emotes), each with its slot count, ring of slots
--- and emote picker. Editor.SetRow(id) gives a custom row's build/update/height.
+-- Set editors: one per set (Emotes, Secondary Emotes), each with its slot
+-- count, ring of slots and emote picker. Editor.SetRow(id) gives a custom row's
+-- build/update/height.
 -- ---------------------------------------------------------------------
 
 local SETS_HEIGHT = 380
 local RING_AREA = 300
-local LIT_GROW = 1.15     -- the chosen slot's size, as when it's aimed at on the wheel
+-- The chosen slot's size, as when it's aimed at on the wheel
+local LIT_GROW = 1.15
 local ROW_H = 26
 
 local function newSetEditor(setId)
 local ed = { set = setId, slot = 1, filter = "featured", query = "" }
 
--- With nothing typed: the picked filter's list. Typing searches every emote, custom ones too,
--- whatever the filter; names and commands that start with the words come first.
+-- With nothing typed: the picked filter's list. Typing searches every emote,
+-- custom ones too, whatever the filter; names and commands that start with the
+-- words come first.
 local function currentList()
     local q = ed.query
     if q == "" then
@@ -249,7 +260,8 @@ local function paintRing()
     local set = ns.GetSet(ed.set)
     if not set then return end
     if ed.slot > set.count then ed.slot = set.count end
-    -- Drawn as the real wheel is: its sizes, its centre, and the pointer at the chosen slot.
+    -- Drawn as the real wheel is: its sizes, its centre, and the pointer at the
+    -- chosen slot.
     for i, s in ipairs(ed.ring.sockets) do s.grow = i == ed.slot and LIT_GROW or 1 end
     ns.Ring.Layout(ed.ring, ed.set, ns.RADIUS, ns.ICON_SIZE, ed.slot)
     ns.Ring.LayoutChrome(ed.chrome, ns.RADIUS, ns.Ring.SocketSize(ns.ICON_SIZE))
@@ -257,7 +269,8 @@ local function paintRing()
     ed.pointAtSlot()
     ed.count:SetText(tostring(set.count))
 
-    -- The centre: the slot's emote (a speaker above it when it makes a sound), then its number.
+    -- The centre: the slot's emote (a speaker above it when it makes a sound),
+    -- then its number.
     local entry = ns.Emotes.Resolve(set.slots[ed.slot])
     local slot = string.format(L["Slot %d"], ed.slot)
     local voice = entry ~= nil and entry.voice == true
@@ -282,7 +295,8 @@ local function paintList()
         if not r then
             r = CreateFrame("Button", nil, ed.child)
             r:SetHeight(ROW_H)
-            -- The slot's own emote: an accent fill with a solid bar down its left edge.
+            -- The slot's own emote: an accent fill with a solid bar down its
+            -- left edge.
             r.fill = r:CreateTexture(nil, "BACKGROUND", nil, -1)
             r.fill:SetAllPoints()
             r.mark = r:CreateTexture(nil, "ARTWORK")
@@ -345,7 +359,8 @@ local function paintList()
     end
     for i = #list + 1, #ed.rows do ed.rows[i]:Hide() end
     ed.child:SetSize(max(50, width), max(1, #list * ROW_H))
-    -- An empty list says why: no custom emotes made yet (and where to make one), or no match.
+    -- An empty list says why: no custom emotes made yet (and where to make
+    -- one), or no match.
     local none = ed.query == "" and ed.filter == "custom"
     ed.empty:SetShown(#list == 0)
     ed.emptyHelp:SetShown(#list == 0)
@@ -355,7 +370,8 @@ local function paintList()
     if ed.bar and ed.bar.Update then ed.bar.Update() end
 end
 
--- Brings the slot's emote into view, in the middle of the list, when it's scrolled out of it.
+-- Brings the slot's emote into view, in the middle of the list, when it's
+-- scrolled out of it.
 local function showChosen()
     local set = ns.GetSet(ed.set)
     local current = set and set.slots[ed.slot]
@@ -529,7 +545,8 @@ local function build(row)
     ed.scroll:SetScript("OnSizeChanged", function() paintList() end)
     ed.bar = API.Scroll(ed.scroll)
     ed.rows = {}
-    -- Held to the list's width at both sides, so it wraps instead of running over the wheel.
+    -- Held to the list's width at both sides, so it wraps instead of running
+    -- over the wheel.
     ed.empty = text(right, "head", "TEXT", "CENTER")
     ed.empty:SetPoint("TOPLEFT", ed.scroll, "TOPLEFT", 16, -56)
     ed.empty:SetPoint("TOPRIGHT", ed.scroll, "TOPRIGHT", -16, -56)
@@ -607,7 +624,8 @@ local function paintIcons()
             b.tex:SetPoint("CENTER")
             b.tex:SetSize(ICON_CELL - 10, ICON_CELL - 10)
             b:SetScript("OnClick", function(self)
-                cu.icon = (cu.icon ~= self.key) and self.key or nil   -- click again for none
+                -- Click again for none
+                cu.icon = (cu.icon ~= self.key) and self.key or nil
                 paintIcons()
             end)
             cu.icons[i] = b
@@ -742,7 +760,8 @@ function Editor.BuildCustom(row)
     cu.cancel:SetScript("OnClick", function() fillForm(nil) end)
     cu.cancel:Hide()
 
-    -- Hooked, not set: the row belongs to Daylight UI's page and may have its own handler.
+    -- Hooked, not set: the row belongs to Daylight UI's page and may have its
+    -- own handler.
     row:HookScript("OnSizeChanged", function() if cu.row:IsVisible() then paintIcons() end end)
     ns.OnChanged(function() if row:IsVisible() then Editor.UpdateCustom() end end)
     Editor.UpdateCustom()

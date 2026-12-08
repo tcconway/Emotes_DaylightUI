@@ -1,13 +1,14 @@
 -- The Emotes section of Daylight UI's options window: two pages.
--- Rows with a key save in the Daylight UI profile (ns.DEFAULTS); the custom rows
--- (key capture, sets editor, custom emotes) draw themselves (Editor.lua).
+-- Rows with a key save in the Daylight UI profile (ns.DEFAULTS); the custom
+-- rows (key capture, sets editor, custom emotes) draw themselves (Editor.lua).
 local _, ns = ...
 if ns.off then return end
 
 local Editor, L = ns.Editor, ns.L
 
 local function unlock()
-    -- Daylight UI has no promised call for unlock mode; its own slash command does it.
+    -- Daylight UI has no promised call for unlock mode; its own slash command
+    -- does it.
     if SlashCmdList and SlashCmdList.DAYLIGHTUI then
         SlashCmdList.DAYLIGHTUI("unlock")
     end
@@ -22,8 +23,9 @@ ns.OPTIONS = { pages = {
             {
                 label = "Triggers",
                 items = {
-                    -- fits: the row works at any width, so its card can stay half width
-                    -- (Daylight UI widens cards holding custom rows unless they say so).
+                    -- fits: the row works at any width, so its card can stay
+                    -- half width (Daylight UI widens cards holding custom rows
+                    -- unless they say so).
                     { type = "custom", label = "Wheel key", build = Editor.BuildKeyRow, fits = true,
                       update = Editor.UpdateKeyRow, height = Editor.KeyRowHeight },
                     { type = "dropdown", key = "trigger", label = "Trigger",
@@ -33,7 +35,8 @@ ns.OPTIONS = { pages = {
                       desc = "Hold it while the wheel is open to show your Secondary Emotes. If you pick Space: in combat the game won't let it be held back, so it also makes you jump there.",
                       values = ns.ALT_NAMES,
                       order = { "SHIFT", "SPACE", "CTRL", "ALT" } },
-                    -- Always on the page (a desc shows only on hover): the no-target key has no setting.
+                    -- Always on the page (a desc shows only on hover): the
+                    -- no-target key has no setting.
                     { type = "text", label = function()
                         return string.format(L["Tip: Hold %s while you pick any emote to leave your target out of it."],
                             L[ns.ALT_NAMES[ns.NoTargetKey()]])

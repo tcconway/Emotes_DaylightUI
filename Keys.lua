@@ -1,7 +1,9 @@
--- The wheel's key. The main key is a real binding of DAYLIGHTUI_EMOTES_WHEEL (so it also
--- shows under Key Bindings > AddOns). The same key with the Secondary Emotes
--- modifier (Shift, Ctrl or Alt), the no-target modifier (ns.NoTargetKey) or both gets a temporary
--- override, so the wheel still opens if they're already held. Bindings can't change in combat: changes wait for it to end.
+-- The wheel's key. The main key is a real binding of DAYLIGHTUI_EMOTES_WHEEL
+-- (so it also shows under Key Bindings > AddOns). The same key with the
+-- Secondary Emotes modifier (Shift, Ctrl or Alt), the no-target modifier
+-- (ns.NoTargetKey) or both gets a temporary override, so the wheel still opens
+-- if they're already held. Bindings can't change in combat: changes wait for it
+-- to end.
 local _, ns = ...
 if ns.off then return end
 local L = ns.L
@@ -24,7 +26,8 @@ local function afterCombat(key, fn)
     owner:RegisterEvent("PLAYER_REGEN_ENABLED")
 end
 
--- "SHIFT-CTRL-F" -> mods set, base key "F". The game writes modifiers ALT-CTRL-SHIFT-META.
+-- "SHIFT-CTRL-F" -> mods set, base key "F". The game writes modifiers
+-- ALT-CTRL-SHIFT-META.
 local ORDER = { "ALT", "CTRL", "SHIFT", "META" }
 local function split(chord)
     local mods, rest = {}, chord
@@ -52,14 +55,16 @@ function Keys.Current()
     return GetBindingKey(Keys.BINDING)
 end
 
--- A key as the player reads it ("Shift-[", "Ctrl-F", "Middle Mouse"). On a Mac the keys
--- are named as printed on the keyboard: ALT is Option, META is Command.
+-- A key as the player reads it ("Shift-[", "Ctrl-F", "Middle Mouse"). On a Mac
+-- the keys are named as printed on the keyboard: ALT is Option, META is
+-- Command.
 local MOD_NAMES = { ALT = "Alt", CTRL = "Ctrl", SHIFT = "Shift", META = "Cmd" }
 if IsMacClient and IsMacClient() then MOD_NAMES.ALT = "Option" end
 function Keys.Display(chord)
     if not chord then return L["Not set"] end
     local mods, base = split(chord)
-    -- The game's own name for the key itself (KEY_BUTTON3 = "Middle Mouse", KEY_SPACE = "Spacebar").
+    -- The game's own name for the key itself (KEY_BUTTON3 = "Middle Mouse",
+    -- KEY_SPACE = "Spacebar").
     local name = _G["KEY_" .. base]
     if type(name) ~= "string" or name == "" then name = base end
     local out = ""
@@ -75,7 +80,8 @@ function Keys.Holds(mod)
     return key ~= nil and split(key)[mod] == true
 end
 
--- The overrides for the modifier variants, kept in step with the binding and the setting.
+-- The overrides for the modifier variants, kept in step with the binding and
+-- the setting.
 local function applyOverride()
     local key = Keys.Current()
     local alt, noTarget = ns.Get("altKey"), ns.NoTargetKey()
@@ -113,8 +119,9 @@ local function saveBindings()
     if set and SaveBindings then SaveBindings(set) end
 end
 
--- True when chord can't open the wheel and also let the Secondary Emotes be held: it already
--- uses the Secondary Emotes modifier (Shift-[ with Shift), or it is Space with Space chosen.
+-- True when chord can't open the wheel and also let the Secondary Emotes be
+-- held: it already uses the Secondary Emotes modifier (Shift-[ with Shift), or
+-- it is Space with Space chosen.
 function Keys.Clashes(chord, alt)
     if type(chord) ~= "string" or chord == "" then return false end
     alt = alt or ns.Get("altKey")
@@ -172,8 +179,9 @@ function Keys.Clear()
     return true
 end
 
--- Key capture for the settings: a button that listens for the next key or mouse button.
--- Returns the chord for a key event, or nil for a key that can't be bound alone.
+-- Key capture for the settings: a button that listens for the next key or mouse
+-- button. Returns the chord for a key event, or nil for a key that can't be
+-- bound alone.
 local MOUSE_OK = { MiddleButton = true, Button4 = true, Button5 = true }
 function Keys.ChordForKey(key)
     if not key or key == "UNKNOWN" then return nil end
@@ -190,7 +198,8 @@ function Keys.ChordForMouse(button)
     return Keys.ChordForKey(key)
 end
 
--- While a key is being set in the settings, and for a moment after, the wheel ignores its key.
+-- While a key is being set in the settings, and for a moment after, the wheel
+-- ignores its key.
 Keys.capturing = false
 local quietUntil = 0
 function Keys.Quiet(seconds) quietUntil = GetTime() + (seconds or 0.4) end

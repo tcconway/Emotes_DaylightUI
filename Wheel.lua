@@ -1,10 +1,12 @@
--- The emote wheel, and the ring drawing it shares with the settings (sample and editor).
+-- The emote wheel, and the ring drawing it shares with the settings (sample and
+-- editor).
 --
--- Press the key: the wheel opens and stays. Aim at a socket (anywhere in its slice of the
--- ring counts) and left-click to perform it. Hold the Secondary Emotes key (Shift by default) to
--- show the Secondary Emotes (set B); let go for the Emotes (set A). Right-click on the wheel or Esc
--- closes. Clicks outside the wheel go to the game (target someone while it's open). In "Hold & release" mode the
--- key-up performs the aimed emote, or cancels.
+-- Press the key: the wheel opens and stays. Aim at a socket (anywhere in its
+-- slice of the ring counts) and left-click to perform it. Hold the Secondary
+-- Emotes key (Shift by default) to show the Secondary Emotes (set B); let go
+-- for the Emotes (set A). Right-click on the wheel or Esc closes. Clicks
+-- outside the wheel go to the game (target someone while it's open). In "Hold &
+-- release" mode the key-up performs the aimed emote, or cancels.
 local _, ns = ...
 if ns.off then return end
 local L, API = ns.L, ns.API
@@ -41,7 +43,8 @@ local function easeOutBack(t)
 end
 
 -- ---------------------------------------------------------------------
--- Ring: sockets on a circle. Shared by the wheel, the options sample and the editor.
+-- Ring: sockets on a circle. Shared by the wheel, the options sample and the
+-- editor.
 -- ---------------------------------------------------------------------
 
 local Ring = {}
@@ -64,23 +67,26 @@ function Ring.SlotAt(dx, dy, n)
     return floor((t + step / 2) / step) % n + 1
 end
 
--- Daylight UI's pictures for a socket: a ring at rest, its lit (bevelled) ring when aimed at.
+-- Daylight UI's pictures for a socket: a ring at rest, its lit (bevelled) ring
+-- when aimed at.
 local RING_REST, RING_LIT = "socket-ring-thin.png", "socket-ring-thin-lit.png"
 -- The hub keeps the heavier ring.
 local HUB_RING = "socket-ring-normal-lit.png"
--- Those rings fill only the middle of their picture (pixels 50-205 of 256). Cropped to it, a ring
--- drawn at a disc's size sits on the disc's edge instead of floating inside it.
+-- Those rings fill only the middle of their picture (pixels 50-205 of 256).
+-- Cropped to it, a ring drawn at a disc's size sits on the disc's edge instead
+-- of floating inside it.
 local RING_CROP_LO, RING_CROP_HI = 49 / 256, 207 / 256
 local function cropRing(tex) tex:SetTexCoord(RING_CROP_LO, RING_CROP_HI, RING_CROP_LO, RING_CROP_HI) end
--- The middle of the thin cursor ring's line lies 0.824 of the way out from its centre: sized by
--- it, the line runs right under the pointer.
+-- The middle of the thin cursor ring's line lies 0.824 of the way out from its
+-- centre: sized by it, the line runs right under the pointer.
 local TRACK_FILL = 0.824
 
--- The hover trace, after Daylight UI's buttons: two accent lines grow round the socket's ring
--- from its top-left, one each way, a bright gleam riding each head, and meet at its bottom-right.
--- They draw back, quicker, when the aim moves on (on in SLOW, back in NORMAL). Own code, made for a circle.
+-- The hover trace, after Daylight UI's buttons: two accent lines grow round the
+-- socket's ring from its top-left, one each way, a bright gleam riding each
+-- head, and meet at its bottom-right. They draw back, quicker, when the aim
+-- moves on (on in SLOW, back in NORMAL). Own code, made for a circle.
 local Trace = {}
-local TRACE_SEGS = 36                    -- pieces round the whole circle (half on each line)
+local TRACE_SEGS = 36  -- pieces round the whole circle (half on each line)
 local TRACE_START = math.pi * 0.75       -- top-left
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GLEAM = { 1, 0.95, 0.85 }
@@ -88,7 +94,8 @@ local GLEAM = { 1, 0.95, 0.85 }
 local function traceDraw(t)
     local s = t.socket
     local w = s:GetWidth()
-    -- On the thin ring: it fills 6 of the cropped picture's 158 pixels, 1.5 in from the edge.
+    -- On the thin ring: it fills 6 of the cropped picture's 158 pixels, 1.5 in
+    -- from the edge.
     local thick = max(1.5, w * 6 / 158)
     local r = w / 2 - w * 1.5 / 158 - thick / 2
     local p = t.p
@@ -96,7 +103,8 @@ local function traceDraw(t)
     local step = math.pi / half
     local ar, ag, ab = API.Accent()
     for side = 1, 2 do
-        local dir = side == 1 and -1 or 1     -- 1: clockwise over the top; 2: the other way round
+        -- 1: clockwise over the top; 2: the other way round
+        local dir = side == 1 and -1 or 1
         for k = 1, half do
             local seg = t.segs[(side - 1) * half + k]
             local f = min(1, max(0, p * half - (k - 1)))
@@ -130,7 +138,7 @@ local function traceUpdate(t, elapsed)
         t.q = t.on and min(1, t.q + elapsed / dur) or max(0, t.q - elapsed / dur)
     end
     t.p = 1 - (1 - t.q) * (1 - t.q)          -- eases out
-    traceDraw(t)                              -- every frame: the socket grows and pops under it
+    traceDraw(t)  -- every frame: the socket grows and pops under it
     if t.q == 0 and not t.on then t:Hide() end
 end
 
@@ -161,7 +169,8 @@ function Trace.For(s)
     return t
 end
 
--- Traces the socket on or draws it back. instant: jump there (a fresh layout, motion off).
+-- Traces the socket on or draws it back. instant: jump there (a fresh layout,
+-- motion off).
 function Trace.Set(s, on, instant)
     if not on and not s.trace then return end
     local t = Trace.For(s)
@@ -181,7 +190,8 @@ end
 -- emotes with a spoken line. kind = "Frame" or "Button".
 function Ring.NewSocket(parent, kind)
     local s = CreateFrame(kind or "Frame", nil, parent)
-    -- A soft shadow just under it, so it sits on the screen rather than floating.
+    -- A soft shadow just under it, so it sits on the screen rather than
+    -- floating.
     s.shadow = s:CreateTexture(nil, "BACKGROUND", nil, -2)
     s.shadow:SetTexture(API.Media("shape-circle-shadow.png"))
     s.shadow:SetVertexColor(0, 0, 0, 0.55)
@@ -194,7 +204,7 @@ function Ring.NewSocket(parent, kind)
     cropRing(s.ring)
     s.icon = s:CreateTexture(nil, "OVERLAY")
     s.icon:SetPoint("CENTER")
-    s.word = API.Text(s, "tiny", "CENTER")     -- the name, until a picture is added
+    s.word = API.Text(s, "tiny", "CENTER") -- the name, until a picture is added
     s.word:SetPoint("CENTER")
     s.word:SetWordWrap(true)
     s.word:SetNonSpaceWrap(false)
@@ -220,8 +230,8 @@ function Ring.NewSocket(parent, kind)
     return s
 end
 
--- Draws a socket at its current grow factor (sizes, never SetScale, so the spot stays put).
--- pop scales the drawing a little more while it pops in.
+-- Draws a socket at its current grow factor (sizes, never SetScale, so the spot
+-- stays put). pop scales the drawing a little more while it pops in.
 function Ring.SizeSocket(s, size, iconSize, grow, pop)
     s.size, s.iconSize, s.grow = size or s.size, iconSize or s.iconSize, grow or s.grow
     local g = s.grow * (pop or 1)
@@ -265,7 +275,8 @@ function Ring.PaintSocket(s, entry, lit, dim, instant)
     s.ring:SetTexture(API.Media(lit and RING_LIT or RING_REST))
     cropRing(s.ring)
 
-    -- Both sets wear the accent; only the hub's rim tells the Secondary Emotes apart.
+    -- Both sets wear the accent; only the hub's rim tells the Secondary Emotes
+    -- apart.
     local ar, ag, ab = API.Accent()
     Trace.Set(s, lit, instant)
 
@@ -281,7 +292,8 @@ function Ring.PaintSocket(s, entry, lit, dim, instant)
         s.badge.ring:SetVertexColor(ar, ag, ab, 1)
     else
         local lr, lg, lb = ink("LABEL")
-        -- Dim at rest, like the edge of Daylight UI's buttons; the trace lights it on hover.
+        -- Dim at rest, like the edge of Daylight UI's buttons; the trace lights
+        -- it on hover.
         s.ring:SetVertexColor(lr, lg, lb, entry and 0.2 or 0.12)
         local tr, tg, tb = ink("TEXT")
         s.icon:SetVertexColor(tr, tg, tb, 1)
@@ -323,8 +335,9 @@ function Ring.Layout(ring, setId, radius, iconSize, lit)
     return n
 end
 
--- What sits round the sockets: a faint disc behind them all, the centre circle (hub), and the
--- pointer on its track. The wheel and the settings' two wheels share it, so they look the same.
+-- What sits round the sockets: a faint disc behind them all, the centre circle
+-- (hub), and the pointer on its track. The wheel and the settings' two wheels
+-- share it, so they look the same.
 function Ring.NewChrome(frame)
     local c = { frame = frame, angle = HALF_PI, vel = 0, alpha = 0, orbit = 60, hub = 120 }
     local function tex(file, layer, sub, y)
@@ -333,15 +346,16 @@ function Ring.NewChrome(frame)
         t:SetPoint("CENTER", frame, "CENTER", 0, y or 0)
         return t
     end
-    c.backing = tex("shape-circle-shadow.png", "BACKGROUND", -8)   -- soft at its edge
+    -- Soft at its edge
+    c.backing = tex("shape-circle-shadow.png", "BACKGROUND", -8)
     c.track = tex("cursor-ring-thin.png", "BACKGROUND", 1)
     c.shadow = tex("shape-circle-shadow.png", "BACKGROUND", 2, -3)
     c.disc = tex("socket-disc.png", "BACKGROUND", 3)
     c.rim = tex(HUB_RING, "BORDER", 0)
     cropRing(c.rim)
-    c.glow = tex("glow.png", "ARTWORK", 0)                         -- the pointer's light...
+    c.glow = tex("glow.png", "ARTWORK", 0)  -- the pointer's light...
     c.glow:SetBlendMode("ADD")
-    c.dot = tex("socket-disc.png", "ARTWORK", 1)                   -- ...and its core
+    c.dot = tex("socket-disc.png", "ARTWORK", 1)  -- ...and its core
     Ring.HidePointer(c)
     return c
 end
@@ -353,7 +367,8 @@ function Ring.LayoutChrome(c, radius, size)
     c.hub = hub
     c.glow:SetSize(size * 1.15, size * 1.15)
     c.dot:SetSize(dotSize, dotSize)
-    -- The pointer travels just outside the hub, clear of the sockets even when one grows.
+    -- The pointer travels just outside the hub, clear of the sockets even when
+    -- one grows.
     c.orbit = hub / 2 + dotSize / 2 + 3
     c.track:SetSize(c.orbit * 2 / TRACK_FILL, c.orbit * 2 / TRACK_FILL)
     c.disc:SetSize(hub, hub)
@@ -373,7 +388,8 @@ function Ring.PaintChrome(c, setId)
     c.disc:SetVertexColor(r, g, b, a)
     c.backing:SetVertexColor(r, g, b, a * 0.45)
     c.shadow:SetVertexColor(0, 0, 0, 0.6)
-    -- The one sign of the Secondary Emotes: the hub's rim in their color. The Emotes' wears the accent.
+    -- The one sign of the Secondary Emotes: the hub's rim in their color. The
+    -- Emotes' wears the accent.
     if setId == "B" then
         local cr, cg, cb = ns.SetColor("B")
         c.rim:SetVertexColor(cr, cg, cb, 1)
@@ -388,8 +404,8 @@ function Ring.HidePointer(c)
     c.dot:SetAlpha(0)
 end
 
--- Springs the pointer toward angle (nil: it fades out). strength: how bright. Returns true
--- once it has come to rest.
+-- Springs the pointer toward angle (nil: it fades out). strength: how bright.
+-- Returns true once it has come to rest.
 function Ring.StepPointer(c, angle, dt, animate, strength)
     local alphaTo = angle and 1 or 0
     local diff = 0
@@ -427,14 +443,16 @@ local OUTER_MARGIN = 30
 local state = {
     open = false, mode = "press", set = "A", selected = nil,
     openedAt = 0, closedAt = 0, originX = nil, originY = nil, spaceHeld = false, preview = false,
-    -- inHub: the mouse is over the centre. leftHub: it has been off it since the wheel opened.
-    -- cancel: the centre reads "Cancel" (back over it after leaving).
+    -- inHub: the mouse is over the centre. leftHub: it has been off it since
+    -- the wheel opened. cancel: the centre reads "Cancel" (back over it after
+    -- leaving).
     inHub = false, leftHub = false, cancel = false,
-    -- noTarget: the no-target key is held. noTargetWait: it's down only as part of the wheel's
-    -- own key (Alt-]), so it doesn't count until it has been let go once.
+    -- noTarget: the no-target key is held. noTargetWait: it's down only as part
+    -- of the wheel's own key (Alt-]), so it doesn't count until it has been let
+    -- go once.
     noTarget = false, noTargetWait = false,
-    -- drag: the left button is down on the centre: { x, y = the mouse then, cx, cy = the wheel's
-    -- middle then, moved = it's a drag, no longer a click }.
+    -- drag: the left button is down on the centre: { x, y = the mouse then, cx,
+    -- cy = the wheel's middle then, moved = it's a drag, no longer a click }.
     drag = nil,
 }
 
@@ -445,7 +463,8 @@ Wheel.state = state
 
 local view, catcher, keys, anchor
 local rings = {}
--- The centre circle, the pointer and the rest round the sockets (Ring.NewChrome), and the hub's words.
+-- The centre circle, the pointer and the rest round the sockets
+-- (Ring.NewChrome), and the hub's words.
 local chrome, nameText, subText, hubSpeaker
 -- Closing by itself: when the mouse last moved, and where it was.
 local idleSince, idleX, idleY = 0, 0, 0
@@ -465,8 +484,8 @@ end
 
 local function currentRing() return rings[state.set] end
 
--- How far out from the middle the wheel takes clicks (and, in press mode, aims): just past the
--- sockets. Beyond it clicks go to the game.
+-- How far out from the middle the wheel takes clicks (and, in press mode,
+-- aims): just past the sockets. Beyond it clicks go to the game.
 local function reach()
     local radius, _, size = geometry()
     return radius + size * 0.5 + 12
@@ -478,20 +497,23 @@ local function setCenter()
     local s = state.selected and ring and ring.sockets[state.selected]
     local entry = s and s.entry
     local sub = false
-    -- "Secondary Emotes" is wider than the centre: a set's name may take two lines, an emote's never.
+    -- "Secondary Emotes" is wider than the centre: a set's name may take two
+    -- lines, an emote's never.
     nameText:SetWordWrap(entry == nil)
     if entry then
         nameText:SetText(entry.label)
         nameText:SetTextColor(ink("VALUE"))
-        -- Under the name: only your target, when there is one (never the /command).
+        -- Under the name: only your target, when there is one (never the
+        -- /command).
         if UnitExists("target") and state.noTarget then
             sub = true
             subText:SetText(L["No target"])
             subText:SetTextColor(ink("LABEL"))
         elseif UnitExists("target") then
             sub = true
-            -- Plain SetText takes the name even when the game keeps it secret. The target is
-            -- the one word here that matters at a glance: it gets the accent.
+            -- Plain SetText takes the name even when the game keeps it secret.
+            -- The target is the one word here that matters at a glance: it gets
+            -- the accent.
             local name = UnitName("target")
             subText:SetText(name)
             subText:SetTextColor(API.Accent())
@@ -509,7 +531,8 @@ local function setCenter()
         end
         subText:SetText("")
     end
-    -- Stacked in the middle: the speaker (an emote you can hear), the name, the target.
+    -- Stacked in the middle: the speaker (an emote you can hear), the name, the
+    -- target.
     local speaker = entry ~= nil and entry.voice == true
     local nameY, subY, speakerY = 0, -9, 0
     if speaker and sub then
@@ -581,7 +604,8 @@ local function noTargetHeld()
     return down and not state.noTargetWait
 end
 
--- The wheel's key was just pressed: a no-target key that is part of it doesn't count yet.
+-- The wheel's key was just pressed: a no-target key that is part of it doesn't
+-- count yet.
 local function armNoTarget()
     state.noTargetWait = ns.Keys.Holds(ns.NoTargetKey())
     state.noTarget = noTargetHeld()
@@ -594,7 +618,8 @@ local function cursor()
     return x / eff, y / eff
 end
 
--- The slot aimed at, the mouse's angle, and whether it's over the centre (nothing aimed at).
+-- The slot aimed at, the mouse's angle, and whether it's over the centre
+-- (nothing aimed at).
 local function aim()
     local ring = currentRing()
     if not ring or not ring.n then return nil end
@@ -605,10 +630,11 @@ local function aim()
     local dx, dy = x - cx, y - cy
     local dist = sqrt(dx * dx + dy * dy)
     local radius, _, size = geometry()
-    -- Press mode: the whole centre circle is the Cancel button. Hold & release keeps the small
-    -- dead zone, so a short flick is enough.
+    -- Press mode: the whole centre circle is the Cancel button. Hold & release
+    -- keeps the small dead zone, so a short flick is enough.
     if dist < (state.mode == "hold" and ns.DEAD_ZONE or chrome.hub / 2) then return nil, nil, true end
-    -- Press mode aims only where a click is the wheel's; Hold & release (no click) reaches further.
+    -- Press mode aims only where a click is the wheel's; Hold & release (no
+    -- click) reaches further.
     local limit = state.mode == "hold" and radius + size + OUTER_MARGIN or reach()
     if not state.originX and dist > limit then return nil, atan2(dy, dx) end
     return Ring.SlotAt(dx, dy, ring.n), atan2(dy, dx)
@@ -626,7 +652,8 @@ local function moveTo(x, y)
     view:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
 end
 
--- Dragging the wheel by its centre. A press that hardly moves stays a click (Cancel).
+-- Dragging the wheel by its centre. A press that hardly moves stays a click
+-- (Cancel).
 local DRAG_START = 5
 local function startDrag()
     local x, y = cursor()
@@ -653,7 +680,8 @@ local function endDrag()
     if not d then return end
     state.drag = nil
     if d.moved then
-        state.leftHub = false        -- the set's name again, until the mouse leaves the centre
+        -- The set's name again, until the mouse leaves the centre
+        state.leftHub = false
     else
         Wheel.Close()
     end
@@ -689,8 +717,8 @@ local function onUpdate(_, elapsed)
     if state.drag then inHub = true else slot, angle, inHub = aim() end
     state.inHub = inHub == true
     if not state.inHub then state.leftHub = true end
-    -- The wheel opens with the mouse in its middle: the set's name shows until the mouse has
-    -- left the centre once, then coming back reads Cancel.
+    -- The wheel opens with the mouse in its middle: the set's name shows until
+    -- the mouse has left the centre once, then coming back reads Cancel.
     local cancel = state.inHub and state.leftHub and not (state.drag and state.drag.moved)
     local noTarget = noTargetHeld()
     local changed = cancel ~= state.cancel or noTarget ~= state.noTarget
@@ -721,7 +749,8 @@ local function onUpdate(_, elapsed)
         s:SetAlpha(animate and min(1, appear * 1.6) or 1)
     end
 
-    -- The pointer springs toward the aim, and rests out of sight over the centre.
+    -- The pointer springs toward the aim, and rests out of sight over the
+    -- centre.
     Ring.StepPointer(chrome, angle, dt, animate, state.selected and 1 or 0.55)
 end
 
@@ -764,7 +793,8 @@ local function keysOn(on)
         return
     end
     setPropagate(keys, true)
-    -- Only take keys while they can pass through; otherwise the game's keys would stick.
+    -- Only take keys while they can pass through; otherwise the game's keys
+    -- would stick.
     local ok, propagates = pcall(keys.GetPropagateKeyboardInput, keys)
     keys:EnableKeyboard(not ok or propagates == true)
 end
@@ -834,8 +864,8 @@ end
 
 function Wheel.IsOpen() return state.open end
 
--- The key pressed again while the wheel is open (press mode, at the mouse): the wheel jumps to
--- the mouse and pops in there again.
+-- The key pressed again while the wheel is open (press mode, at the mouse): the
+-- wheel jumps to the mouse and pops in there again.
 function Wheel.Move()
     if not state.open or state.mode ~= "press" or ns.Get("openAt") ~= "cursor" then return end
     selectSlot(nil)
@@ -876,7 +906,8 @@ function DaylightUIEmotes_OnKey(keystate)
     if keystate == "down" then
         if ns.Keys.IsQuiet() then return end
         if state.open then
-            -- Pressed again: move it to the mouse (a held key's repeats don't count).
+            -- Pressed again: move it to the mouse (a held key's repeats don't
+            -- count).
             if GetTime() - state.openedAt > 0.15 then Wheel.Move() end
             return
         end
@@ -892,9 +923,10 @@ function DaylightUIEmotes_OnKey(keystate)
     end
 end
 
--- Our own checkbox in unlock mode's "Show in unlock mode" box. There's no promised call for it, so
--- this adds a row to Daylight UI's list of areas (DaylightUI.Movers.AREAS, an internal), just before
--- "Other", which has to stay last. If that list ever changes, the wheel is back under Other.
+-- Our own checkbox in unlock mode's "Show in unlock mode" box. There's no
+-- promised call for it, so this adds a row to Daylight UI's list of areas
+-- (DaylightUI.Movers.AREAS, an internal), just before "Other", which has to
+-- stay last. If that list ever changes, the wheel is back under Other.
 local MOVER_KEY = "plugin." .. ns.NAME .. ".wheel"
 local function addUnlockArea()
     local movers = DaylightUI.Movers
@@ -909,8 +941,8 @@ local function addUnlockArea()
     tinsert(areas, at, { id = MOVER_KEY, label = L["Emote Wheel"], match = "^plugin%." .. ns.NAME .. "%.wheel$" })
 end
 
--- Whether the sample shows: unlock mode, with the wheel's checkbox ticked (read from the same
--- internals; without them, whenever frames are unlocked).
+-- Whether the sample shows: unlock mode, with the wheel's checkbox ticked (read
+-- from the same internals; without them, whenever frames are unlocked).
 function Wheel.WantsPreview()
     if not API.IsUnlocked() then return false end
     local movers = DaylightUI.Movers
@@ -966,8 +998,9 @@ function Wheel.Build()
     view:EnableMouse(false)
     view:Hide()
 
-    -- Clicks on the wheel land here, never on the world. It covers the wheel only: clicks
-    -- elsewhere reach the game, so you can target someone while it's open.
+    -- Clicks on the wheel land here, never on the world. It covers the wheel
+    -- only: clicks elsewhere reach the game, so you can target someone while
+    -- it's open.
     catcher = CreateFrame("Frame", nil, view)
     catcher:SetPoint("CENTER")
     catcher:SetFrameLevel(view:GetFrameLevel() + 1)
@@ -977,7 +1010,8 @@ function Wheel.Build()
         if button == "RightButton" then
             Wheel.Close()
         elseif button == "LeftButton" then
-            -- The centre: a click cancels, a drag moves the wheel (Hold & release only cancels).
+            -- The centre: a click cancels, a drag moves the wheel (Hold &
+            -- release only cancels).
             if not performSelected() and state.inHub then
                 if state.mode == "press" then startDrag() else Wheel.Close() end
             end
@@ -988,7 +1022,8 @@ function Wheel.Build()
         if state.mode == "hold" and ns.Keys.IsWheelButton(button) then DaylightUIEmotes_OnKey("up") end
     end)
 
-    tinsert(UISpecialFrames, "DaylightUIEmotesWheel")   -- Esc closes it, in combat too
+    -- Esc closes it, in combat too
+    tinsert(UISpecialFrames, "DaylightUIEmotesWheel")
     view:SetScript("OnHide", function()
         if state.open then
             state.open = false
@@ -1018,22 +1053,25 @@ function Wheel.Build()
         rings[id] = ring
     end
 
-    -- Space (when it's the Secondary Emotes key) and Esc. Every other key passes through to the game.
+    -- Space (when it's the Secondary Emotes key) and Esc. Every other key
+    -- passes through to the game.
     keys = CreateFrame("Frame", nil, view)
     keys:EnableKeyboard(false)
     setPropagate(keys, true)
     keys:SetScript("OnKeyDown", function(self, key)
         local combat = InCombatLockdown()
         if key == "SPACE" and ns.Get("altKey") == "SPACE" then
-            -- Out of combat Space only swaps; the game won't let it be held back in a fight.
+            -- Out of combat Space only swaps; the game won't let it be held
+            -- back in a fight.
             if not combat then
                 setPropagate(self, false)
                 self.resetSoon = true
             end
             state.spaceHeld = true
         elseif key == "ESCAPE" and not combat then
-            -- Keep this Esc from the game (or its menu opens), and close a frame later: closing
-            -- now would let keys through again before this press is done.
+            -- Keep this Esc from the game (or its menu opens), and close a
+            -- frame later: closing now would let keys through again before this
+            -- press is done.
             setPropagate(self, false)
             C_Timer.After(0, function() if state.open then Wheel.Close() end end)
         end
@@ -1048,14 +1086,15 @@ function Wheel.Build()
         local ok, propagates = pcall(self.GetPropagateKeyboardInput, self)
         if self:IsKeyboardEnabled() and ok and not propagates then self:EnableKeyboard(false) end
     end)
-    -- If the button that opened a Hold & release wheel is let go anywhere, it still counts.
+    -- If the button that opened a Hold & release wheel is let go anywhere, it
+    -- still counts.
     view:RegisterEvent("GLOBAL_MOUSE_UP")
     view:RegisterEvent("PLAYER_TARGET_CHANGED")
     view:SetScript("OnEvent", function(_, event, button)
         if event == "GLOBAL_MOUSE_UP" and state.open and state.mode == "hold" and ns.Keys.IsWheelButton(button) then
             DaylightUIEmotes_OnKey("up")
         elseif event == "PLAYER_TARGET_CHANGED" and state.open then
-            setCenter()                       -- a target picked while it's open shows at once
+            setCenter()  -- a target picked while it's open shows at once
         end
     end)
 
@@ -1078,7 +1117,8 @@ function Wheel.Init()
     addUnlockArea()
     local function preview() Wheel.Preview(Wheel.WantsPreview()) end
     ns.me.On("UnlockChanged", preview)
-    -- A checkbox ticked or cleared: an internal event, so it goes through Daylight UI's own On.
+    -- A checkbox ticked or cleared: an internal event, so it goes through
+    -- Daylight UI's own On.
     if type(DaylightUI.On) == "function" then pcall(DaylightUI.On, "UnlockAreaChanged", preview) end
     ns.me.On("StyleChanged", function() Wheel.Restyle() end)
     if Wheel.WantsPreview() then Wheel.Preview(true) end

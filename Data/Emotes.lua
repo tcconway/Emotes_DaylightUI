@@ -1,7 +1,8 @@
 -- The emote catalog: featured emotes with their own icon, every other emote the
--- game knows (EMOTE<i>_TOKEN / EMOTE<i>_CMD1), and the player's custom text emotes.
--- Pictures are optional: white single-color PNGs in Media/Emotes, listed in
--- Media/Emotes/Icons.lua and tinted in game. Without one an emote shows its name as text.
+-- game knows (EMOTE<i>_TOKEN / EMOTE<i>_CMD1), and the player's custom text
+-- emotes. Pictures are optional: white single-color PNGs in Media/Emotes,
+-- listed in Media/Emotes/Icons.lua and tinted in game. Without one an emote
+-- shows its name as text.
 local _, ns = ...
 if ns.off then return end
 local L = ns.L
@@ -82,7 +83,8 @@ local function gameIndex()
 end
 
 function Emotes.Exists(token)
-    -- Before the index can be read (or on a client without it) trust the featured list.
+    -- Before the index can be read (or on a client without it) trust the
+    -- featured list.
     local idx = gameIndex()
     if next(idx) == nil then return featuredBy[token] ~= nil end
     return idx[token] ~= nil
@@ -131,16 +133,19 @@ end
 
 function Emotes.IsFeatured(token) return featuredBy[token] ~= nil end
 
--- Emotes you can hear without a spoken line of their own: laughs, sobs, clucks, a whistle. The
--- game's voice list leaves them out and it can't be asked, so they're listed here (from the Voice
--- column at warcraft.wiki.gg/wiki/API_DoEmote). Add or remove a token if the game differs.
+-- Emotes you can hear without a spoken line of their own: laughs, sobs, clucks,
+-- a whistle. The game's voice list leaves them out and it can't be asked, so
+-- they're listed here (from the Voice column at
+-- warcraft.wiki.gg/wiki/API_DoEmote). Add or remove a token if the game
+-- differs.
 local SOUNDS = {
     "APOLOGIZE", "APPLAUD", "BEG", "BORED", "CACKLE", "CHICKEN", "CHUCKLE", "CRY", "DRINK", "EAT",
     "GIGGLE", "GLOAT", "GUFFAW", "KISS", "LAUGH", "MOO", "MOURN", "OOPS", "ROAR", "ROFL", "RUDE",
     "SIGH", "TAUNT", "THREATEN", "VIOLIN", "WHISTLE", "WHOA", "YAWN", "YW",
 }
 
--- Emotes that make a sound: our featured voice lines, SOUNDS, and the game's own voice list.
+-- Emotes that make a sound: our featured voice lines, SOUNDS, and the game's
+-- own voice list.
 local voiced
 function Emotes.HasVoice(token)
     if not voiced then
@@ -158,8 +163,8 @@ function Emotes.HasVoice(token)
     return voiced[token] == true
 end
 
--- The speaker for voice emotes: the game's own voice chat speaker, or Daylight UI's voice icon
--- on a client without it.
+-- The speaker for voice emotes: the game's own voice chat speaker, or Daylight
+-- UI's voice icon on a client without it.
 Emotes.SPEAKER_ATLAS = "voicechat-icon-speaker"
 function Emotes.HasSpeakerAtlas()
     return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(Emotes.SPEAKER_ATLAS) ~= nil
@@ -174,7 +179,8 @@ function Emotes.SetSpeaker(tex)
     end
 end
 
--- A small speaker for a line of text, in its own colors unless r, g, b (0-1) tint it.
+-- A small speaker for a line of text, in its own colors unless r, g, b (0-1)
+-- tint it.
 function Emotes.VoiceTag(size, r, g, b)
     size = size or 12
     local R, G, B = floor((r or 1) * 255), floor((g or 1) * 255), floor((b or 1) * 255)
@@ -185,7 +191,8 @@ function Emotes.VoiceTag(size, r, g, b)
         size, size, R, G, B)
 end
 
--- "token:WAVE" / "custom:3" -> { kind, token?, id?, label, icon, text?, command? } or nil.
+-- "token:WAVE" / "custom:3" -> { kind, token?, id?, label, icon, text?,
+-- command? } or nil.
 function Emotes.Resolve(entry)
     if type(entry) ~= "string" then return nil end
     local kind, value = entry:match("^(%a+):(.+)$")
@@ -243,7 +250,8 @@ function Emotes.CustomList()
     return out
 end
 
--- Picture keys a custom emote can pick from: every one listed in Media/Emotes/Icons.lua.
+-- Picture keys a custom emote can pick from: every one listed in
+-- Media/Emotes/Icons.lua.
 function Emotes.IconChoices()
     local out = {}
     for key, on in pairs(ns.ICON_FILES or {}) do

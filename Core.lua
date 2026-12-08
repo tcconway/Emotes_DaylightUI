@@ -1,5 +1,6 @@
 -- Emotes: plugin registration, saved data and performing an emote.
--- Uses only DaylightUI.API (see DaylightUI/API.md); nothing of Daylight UI's is copied here.
+-- Uses only DaylightUI.API (see DaylightUI/API.md); nothing of Daylight UI's is
+-- copied here.
 local ADDON, ns = ...
 local L = ns.L
 
@@ -34,7 +35,8 @@ ns.me = API.For(ns.NAME)
 -- Settings in the Daylight UI profile (standard option rows)
 -- ---------------------------------------------------------------------
 
--- The wheel's proportions, in pixels at 100% (the Size setting scales them all together).
+-- The wheel's proportions, in pixels at 100% (the Size setting scales them all
+-- together).
 ns.RADIUS = 110         -- from the middle to each socket's middle
 ns.ICON_SIZE = 34
 ns.DEAD_ZONE = 26       -- nothing is aimed at this close to the middle
@@ -47,7 +49,9 @@ ns.DEFAULTS = {
     sound = true,
     autoCloseOn = true,    -- the wheel closes by itself once the mouse rests...
     autoClose = 5,         -- ...for this many seconds
-    altScheme = "good",    -- Secondary Emotes' color: "good" (Daylight green) | "shift" (the accent's opposite hue) | "custom"
+    -- Secondary Emotes' color: "good" (Daylight green) | "shift" (the accent's
+    -- opposite hue) | "custom"
+    altScheme = "good",
     altColor = { 0.58, 0.52, 0.96 },
 }
 
@@ -61,8 +65,9 @@ function ns.Get(key)
     return v
 end
 
--- Each set's color. The Emotes wear the player's accent; the Secondary Emotes the accent's opposite
--- hue (or a color of their own), so the two never look alike.
+-- Each set's color. The Emotes wear the player's accent; the Secondary Emotes
+-- the accent's opposite hue (or a color of their own), so the two never look
+-- alike.
 local function hsv(r, g, b)
     local hi, lo = math.max(r, g, b), math.min(r, g, b)
     local d = hi - lo
@@ -102,7 +107,8 @@ function ns.SetColor(setId)
         return custom()
     end
     local h, s, v = hsv(API.Accent())
-    -- A near-white or gray accent has no hue to turn: use the default color instead.
+    -- A near-white or gray accent has no hue to turn: use the default color
+    -- instead.
     if s < 0.15 then return custom() end
     return rgb((h + 0.5) % 1, math.max(s, 0.45), math.max(v, 0.75))
 end
@@ -115,8 +121,9 @@ function ns.AltName()
     return L[ns.ALT_NAMES[ns.Get("altKey")] or "Shift"]
 end
 
--- The key that leaves your target out of an emote while you pick: Alt (Option on a Mac), or
--- Shift when Alt already shows the Secondary Emotes. Not a setting.
+-- The key that leaves your target out of an emote while you pick: Alt (Option
+-- on a Mac), or Shift when Alt already shows the Secondary Emotes. Not a
+-- setting.
 function ns.NoTargetKey()
     return ns.Get("altKey") == "ALT" and "SHIFT" or "ALT"
 end
@@ -250,11 +257,13 @@ local function sendEmoteText(text)
     return pcall(send, text, "EMOTE")
 end
 
--- "none" as the target's name aims the emote at nobody; without one the game uses your target.
+-- "none" as the target's name aims the emote at nobody; without one the game
+-- uses your target.
 local function playEmote(token, noTarget)
     local who = noTarget and "none" or nil
     if C_ChatInfo and C_ChatInfo.PerformEmote then
-        -- Returns false on WoW: Forever even when the emote plays, so only errors count.
+        -- Returns false on WoW: Forever even when the emote plays, so only
+        -- errors count.
         if pcall(C_ChatInfo.PerformEmote, token, who) then return true end
     end
     if DoEmote then return (pcall(DoEmote, token, who)) end
@@ -293,7 +302,8 @@ end
 
 function ns.OpenSettings(page)
     page = page or "Emotes.wheel"
-    -- Showing a given page isn't a promised call yet; fall back to the window's toggle.
+    -- Showing a given page isn't a promised call yet; fall back to the window's
+    -- toggle.
     local panel = DUI.OptionsPanel
     if type(panel) == "table" and type(panel.Show) == "function" and pcall(panel.Show, page) then return end
     if DaylightUI_OpenOptions then DaylightUI_OpenOptions() end
@@ -304,8 +314,9 @@ local function slash(rest)
     if rest == "open" and ns.Wheel then
         ns.Wheel.Open()
     elseif rest == "keytest" then
-        -- Prints what the game reports while a key is being set: helps with keyboards that
-        -- name their keys differently (a Mac's Option and Command).
+        -- Prints what the game reports while a key is being set: helps with
+        -- keyboards that name their keys differently (a Mac's Option and
+        -- Command).
         ns.keyTest = not ns.keyTest
         ns.Print(ns.keyTest and L["Key test on: set a key under Settings > Triggers to see what the game reports."]
             or L["Key test off."])
@@ -314,7 +325,8 @@ local function slash(rest)
     end
 end
 
--- /dui emotes and /dui emote do the same. Daylight UI refuses a word another addon already took.
+-- /dui emotes and /dui emote do the same. Daylight UI refuses a word another
+-- addon already took.
 ns.me.RegisterCommand("emotes", slash,
     function() return L["Opens the Emotes settings (/dui emotes slots for your emote sets)."] end)
 ns.me.RegisterCommand("emote", slash, function() return L["Same as /dui emotes."] end)
