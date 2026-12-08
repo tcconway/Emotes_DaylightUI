@@ -27,7 +27,7 @@ Open them with `/dui emotes`, or from Daylight UI's options window under **Plugi
 
 - **Settings:** your key, trigger, Secondary Emotes key, where it opens, size and look.
 - **Emote sets:** your Emotes and Secondary Emotes (click a slot, pick from the list, drag to reorder), plus your
-  custom emotes. The list starts with the featured emotes; typing searches every emote, your own too.
+  custom emotes. **Reset** puts a set's original 8 emotes back. The list starts with the featured emotes; typing searches every emote, your own too.
 
 ## Notes
 

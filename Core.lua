@@ -135,11 +135,13 @@ end
 ns.MIN_SLOTS, ns.MAX_SLOTS = 2, 12
 ns.SETS = { "A", "B" }
 
+-- In the order you'd use them, clockwise from the top: from meeting someone to
+-- saying goodbye.
 local DEFAULT_SETS = {
-    A = { count = 8, slots = { "token:WAVE", "token:HELLO", "token:THANK", "token:CHEER",
-                               "token:DANCE", "token:LAUGH", "token:BOW", "token:KISS" } },
-    B = { count = 8, slots = { "token:SALUTE", "token:APPLAUD", "token:FLEX", "token:ROAR",
-                               "token:POINT", "token:CRY", "token:CHICKEN", "token:SLEEP" } },
+    A = { count = 8, slots = { "token:HELLO", "token:BOW", "token:NOD", "token:NO",
+                               "token:LAUGH", "token:CHEER", "token:THANK", "token:BYE" } },
+    B = { count = 8, slots = { "token:POINT", "token:FLEX", "token:ROAR", "token:CHICKEN",
+                               "token:JOKE", "token:DANCE", "token:CRY", "token:KISS" } },
 }
 
 local function copy(t)
@@ -194,6 +196,14 @@ function ns.SwapSlots(id, a, b)
     local set = ns.GetSet(id)
     if not set or a == b then return end
     set.slots[a], set.slots[b] = set.slots[b], set.slots[a]
+    ns.Changed()
+end
+
+-- Back to the set's first emotes and slot count. Custom emotes stay in the
+-- list; they only leave this set.
+function ns.ResetSet(id)
+    if not ns.db or not DEFAULT_SETS[id] then return end
+    ns.db.sets[id] = copy(DEFAULT_SETS[id])
     ns.Changed()
 end
 

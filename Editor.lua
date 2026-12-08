@@ -228,6 +228,41 @@ local RING_AREA = 300
 local LIT_GROW = 1.15
 local ROW_H = 26
 
+-- A reset can't be undone, so it takes two clicks, as Daylight UI's own do: the
+-- button reads "Click again" for ASK_FOR seconds. A click within ASK_GAP of the
+-- first is a double-click and doesn't count.
+local ASK_FOR, ASK_GAP = 3, 0.25
+
+local function resetButton(row, onReset)
+    local b = API.Button(row, L["Reset"], 22)
+    b:SetSize(96, 22)
+    local askedAt, ask = nil, 0
+    local function settle()
+        askedAt, ask = nil, ask + 1
+        buttonText(b, L["Reset"])
+    end
+    b:SetScript("OnClick", function()
+        if not askedAt then
+            askedAt, ask = GetTime(), ask + 1
+            buttonText(b, L["Click again"])
+            local this = ask
+            C_Timer.After(ASK_FOR, function() if ask == this then settle() end end)
+        elseif GetTime() - askedAt >= ASK_GAP then
+            settle()
+            onReset()
+        end
+    end)
+    b:HookScript("OnHide", settle)
+    b:HookScript("OnEnter", function(self)
+        tooltip(self, L["Reset"], {
+            L["Puts back this wheel's original 8 emotes."],
+            L["Your custom emotes stay in the list."],
+        })
+    end)
+    b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+end
+
 local function newSetEditor(setId)
 local ed = { set = setId, slot = 1, filter = "featured", query = "" }
 
@@ -470,6 +505,13 @@ local function build(row)
         local set = ns.GetSet(ed.set)
         if set then ns.SetCount(ed.set, set.count - 1) end
     end)
+
+    local reset = resetButton(row, function()
+        ed.slot = 1
+        ns.ResetSet(ed.set)
+        showChosen()
+    end)
+    reset:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -2)
 
     -- The ring of slots, laid out like the wheel.
     local area = CreateFrame("Frame", nil, row)

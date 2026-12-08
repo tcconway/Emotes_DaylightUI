@@ -13,5 +13,6 @@ New
 * Hold Shift (or Space, Ctrl or Alt) for your Secondary Emotes.
 * Hold Alt (Option on a Mac) while you pick to leave your target out of the emote.
 * Each set holds 2 to 12 emotes, from any game emote or your own custom ones.
+* Reset either set to its original 8 emotes whenever you like.
 * A small speaker marks the emotes you can hear.
 * Prefer flicking? Switch the trigger to Hold & release.
