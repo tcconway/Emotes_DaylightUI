@@ -6,7 +6,7 @@ A radial emote wheel for World of Warcraft: Forever, in Daylight UI's style. It 
 - **Press your key** and the wheel opens around the mouse (or at a fixed spot you place).
 - **Click an emote** to perform it. Pointing anywhere in its slice of the ring is enough.
 - **Hold Shift** (or Space, Ctrl or Alt, your choice) to show your Secondary Emotes: the ring round the
-  middle takes their color. Let go to get your Emotes back.
+  middle, the pointer and the emote you aim at take their color. Let go to get your Emotes back.
 - **Hold Alt** (Option on a Mac) while you pick to leave your target out: you wave at everyone, and
   keep your target. The middle reads "No target". If Alt shows your Secondary Emotes, use Shift.
 - **Click the centre** (it reads "Cancel"), **right-click the wheel or press Esc** to close it.
@@ -18,7 +18,7 @@ A radial emote wheel for World of Warcraft: Forever, in Daylight UI's style. It 
   accent lines run round the emote you aim at.
 - Prefer flicking? Set **Trigger** to *Hold & release*: hold the key, aim, let go.
 
-Each set holds 2 to 12 emotes. You can use any game emote, or write your own custom ones, such as
+Each set holds 2 to 12 emotes, and every character has its own sets. You can use any game emote, or write your own custom ones, such as
 "waves goodbye to %t", where `%t` becomes your target's name ("everyone" without one).
 
 ## Settings
@@ -27,7 +27,7 @@ Open them with `/dui emotes`, or from Daylight UI's options window under **Plugi
 
 - **Settings:** your key, trigger, Secondary Emotes key, where it opens, size and look.
 - **Emote sets:** your Emotes and Secondary Emotes (click a slot, pick from the list, drag to reorder), plus your
-  custom emotes. **Reset** puts a set's original 8 emotes back. The list starts with the featured emotes; typing searches every emote, your own too.
+  custom emotes. **Load** fills a set with 8 emotes in one go (Default, Social, Party or Fun); its Previous puts back what was there before. Pick from the Common, Party (callouts like Help me and Incoming) and Fun lists, All, or your Custom ones; typing searches every emote, your own too.
 
 ## Notes
 

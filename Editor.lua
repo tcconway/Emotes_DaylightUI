@@ -228,43 +228,8 @@ local RING_AREA = 300
 local LIT_GROW = 1.15
 local ROW_H = 26
 
--- A reset can't be undone, so it takes two clicks, as Daylight UI's own do: the
--- button reads "Click again" for ASK_FOR seconds. A click within ASK_GAP of the
--- first is a double-click and doesn't count.
-local ASK_FOR, ASK_GAP = 3, 0.25
-
-local function resetButton(row, onReset)
-    local b = API.Button(row, L["Reset"], 22)
-    b:SetSize(96, 22)
-    local askedAt, ask = nil, 0
-    local function settle()
-        askedAt, ask = nil, ask + 1
-        buttonText(b, L["Reset"])
-    end
-    b:SetScript("OnClick", function()
-        if not askedAt then
-            askedAt, ask = GetTime(), ask + 1
-            buttonText(b, L["Click again"])
-            local this = ask
-            C_Timer.After(ASK_FOR, function() if ask == this then settle() end end)
-        elseif GetTime() - askedAt >= ASK_GAP then
-            settle()
-            onReset()
-        end
-    end)
-    b:HookScript("OnHide", settle)
-    b:HookScript("OnEnter", function(self)
-        tooltip(self, L["Reset"], {
-            L["Puts back this wheel's original 8 emotes."],
-            L["Your custom emotes stay in the list."],
-        })
-    end)
-    b:HookScript("OnLeave", function() GameTooltip:Hide() end)
-    return b
-end
-
 local function newSetEditor(setId)
-local ed = { set = setId, slot = 1, filter = "featured", query = "" }
+local ed = { set = setId, slot = 1, filter = "common", query = "" }
 
 -- With nothing typed: the picked filter's list. Typing searches every emote,
 -- custom ones too, whatever the filter; names and commands that start with the
@@ -274,7 +239,7 @@ local function currentList()
     if q == "" then
         if ed.filter == "custom" then return ns.Emotes.CustomList() end
         if ed.filter == "all" then return ns.Emotes.AllList() end
-        return ns.Emotes.FeaturedList()
+        return ns.Emotes.FeaturedList(ed.filter)
     end
     local out, later = {}, {}
     for _, list in ipairs({ ns.Emotes.CustomList(), ns.Emotes.AllList() }) do
@@ -506,12 +471,44 @@ local function build(row)
         if set then ns.SetCount(ed.set, set.count - 1) end
     end)
 
-    local reset = resetButton(row, function()
-        ed.slot = 1
-        ns.ResetSet(ed.set)
-        showChosen()
+    -- Load: a preset fills this set. Previous, once there is one, puts back
+    -- what the set held before the last load.
+    local load = API.Button(row, L["Load"], 22)
+    load:SetSize(72, 22)
+    load:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -2)
+    load:SetScript("OnClick", function(self)
+        local keys, words, loaded, here = {}, {}, {}, nil
+        if ns.HasPrevious(ed.set) then
+            keys[1], words.previous = "previous", L["Previous"]
+        end
+        for _, p in ipairs(ns.PRESETS) do
+            keys[#keys + 1] = p.id
+            words[p.id] = L[p.label]
+        end
+        -- What the set already holds is ticked (a promised option) and dimmed
+        -- so it can't be picked (hints: Daylight UI's own, not promised; if it
+        -- goes, the row only looks like the rest, and picking it does nothing).
+        for _, key in ipairs(keys) do
+            if ns.IsPresetLoaded(ed.set, key) then
+                loaded[key] = true
+                here = here or key
+            end
+        end
+        API.Menu(self, keys, words, here, function(key)
+            if not ns.LoadPreset(ed.set, key) then return end
+            ed.slot = 1
+            update()
+            showChosen()
+        end, 120, { hints = loaded })
     end)
-    reset:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -2)
+    load:HookScript("OnEnter", function(self)
+        tooltip(self, L["Load"], {
+            L["Fills this wheel with 8 emotes in one go: Default, Social, Party or Fun."],
+            L["Previous puts back what it held before."],
+            L["Your custom emotes stay in the list."],
+        })
+    end)
+    load:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- The ring of slots, laid out like the wheel.
     local area = CreateFrame("Frame", nil, row)
@@ -559,7 +556,8 @@ local function build(row)
 
     ed.chips = {}
     local prevChip
-    for _, f in ipairs({ { "featured", L["Featured"] }, { "all", L["All"] }, { "custom", L["Custom"] } }) do
+    for _, f in ipairs({ { "common", L["Common"] }, { "party", L["Party"] }, { "fun", L["Fun"] },
+                             { "all", L["All"] }, { "custom", L["Custom"] } }) do
         local chip = API.Chip(right, f[2])
         if chip.FitWidth then chip.FitWidth() end
         if prevChip then chip:SetPoint("LEFT", prevChip, "RIGHT", 6, 0)
@@ -579,7 +577,7 @@ local function build(row)
     end
 
     ed.scroll = CreateFrame("ScrollFrame", nil, right)
-    ed.scroll:SetPoint("TOPLEFT", ed.chips.featured, "BOTTOMLEFT", 0, -8)
+    ed.scroll:SetPoint("TOPLEFT", ed.chips.common, "BOTTOMLEFT", 0, -8)
     ed.scroll:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -8, 0)
     ed.child = CreateFrame("Frame", nil, ed.scroll)
     ed.child:SetSize(100, 100)
@@ -599,9 +597,12 @@ local function build(row)
     ed.emptyHelp:SetWordWrap(true)
     ed.emptyHelp:SetSpacing(3)
 
-    local hint = text(row, "small", "LABEL", "LEFT")
-    hint:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", PAD, 4)
-    hint:SetText(L["Shift-click a list row to try it."])
+    -- Under the list, flush with its right edge.
+    local hint = text(row, "small", "LABEL", "RIGHT")
+    hint:SetPoint("TOPLEFT", right, "BOTTOMLEFT", 0, -6)
+    hint:SetPoint("TOPRIGHT", right, "BOTTOMRIGHT", 0, -6)
+    hint:SetWordWrap(false)
+    hint:SetText(L["Shift-click an emote from the list above to try it."])
 
     ns.OnChanged(function() if row:IsVisible() then update() end end)
     update()

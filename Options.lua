@@ -60,7 +60,7 @@ ns.OPTIONS = { pages = {
                       hidden = function(get) return get("openAt") ~= "fixed" end },
                     { type = "slider", key = "scale", label = "Size", min = 0.5, max = 2, step = 0.05, unit = "%" },
                     { type = "dropdown", key = "altScheme", label = "Secondary Emotes color",
-                      desc = "The ring round the middle of the wheel turns this color while your Secondary Emotes show.",
+                      desc = "While your Secondary Emotes show, the ring round the middle, the pointer and the emote you aim at turn this color.",
                       values = { good = "Daylight green", shift = "Opposite of my accent", custom = "One color" },
                       order = { "good", "shift", "custom" } },
                     { type = "color", key = "altColor", label = "Custom color",

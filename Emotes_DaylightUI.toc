@@ -8,6 +8,7 @@
 ## Category: DaylightUI Plugins
 ## Group: Emotes_DaylightUI
 ## SavedVariables: DaylightUIEmotesDB
+## SavedVariablesPerCharacter: DaylightUIEmotesCharDB
 
 Locale.lua
 Media\Emotes\Icons.lua

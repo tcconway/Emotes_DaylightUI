@@ -91,6 +91,14 @@ local TRACE_START = math.pi * 0.75       -- top-left
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GLEAM = { 1, 0.95, 0.85 }
 
+-- An aimed socket's color: the accent, or the Secondary Emotes' color on their
+-- ring (Ring.Layout notes the set on the ring that holds the sockets).
+local function socketTint(s)
+    local ring = s:GetParent()
+    if ring and ring.setId == "B" then return ns.SetColor("B") end
+    return API.Accent()
+end
+
 local function traceDraw(t)
     local s = t.socket
     local w = s:GetWidth()
@@ -101,7 +109,7 @@ local function traceDraw(t)
     local p = t.p
     local half = TRACE_SEGS / 2
     local step = math.pi / half
-    local ar, ag, ab = API.Accent()
+    local ar, ag, ab = socketTint(s)
     for side = 1, 2 do
         -- 1: clockwise over the top; 2: the other way round
         local dir = side == 1 and -1 or 1
@@ -275,16 +283,16 @@ function Ring.PaintSocket(s, entry, lit, dim, instant)
     s.ring:SetTexture(API.Media(lit and RING_LIT or RING_REST))
     cropRing(s.ring)
 
-    -- Both sets wear the accent; only the hub's rim tells the Secondary Emotes
-    -- apart.
-    local ar, ag, ab = API.Accent()
+    -- Aimed at, a socket lights in its set's color, as do the hub's rim and the
+    -- pointer.
+    local ar, ag, ab = socketTint(s)
     Trace.Set(s, lit, instant)
 
     local br, bg, bb = card("window")
     s.badge.disc:SetVertexColor(br, bg, bb, 1)
     s.badge:SetShown(entry ~= nil and entry.voice == true)
     if lit then
-        -- The ring stays dim; the trace draws the accent over it.
+        -- The ring stays dim; the trace draws the color over it.
         local lr, lg, lb = ink("LABEL")
         s.ring:SetVertexColor(lr, lg, lb, 0.2)
         s.icon:SetVertexColor(ar, ag, ab, 1)
@@ -380,16 +388,18 @@ end
 
 function Ring.PaintChrome(c, setId)
     local ar, ag, ab = API.Accent()
-    c.glow:SetVertexColor(ar, ag, ab)
-    c.dot:SetVertexColor(ar, ag, ab)
+    -- The pointer takes the set's color: the accent, or the Secondary Emotes'.
+    local pr, pg, pb = ar, ag, ab
+    if setId == "B" then pr, pg, pb = ns.SetColor("B") end
+    c.glow:SetVertexColor(pr, pg, pb)
+    c.dot:SetVertexColor(pr, pg, pb)
     local lr, lg, lb = ink("LABEL")
     c.track:SetVertexColor(lr, lg, lb, 0.16)
     local r, g, b, a = card("window")
     c.disc:SetVertexColor(r, g, b, a)
     c.backing:SetVertexColor(r, g, b, a * 0.45)
     c.shadow:SetVertexColor(0, 0, 0, 0.6)
-    -- The one sign of the Secondary Emotes: the hub's rim in their color. The
-    -- Emotes' wears the accent.
+    -- The hub's rim wears the same color, a little dimmer for the Emotes.
     if setId == "B" then
         local cr, cg, cb = ns.SetColor("B")
         c.rim:SetVertexColor(cr, cg, cb, 1)
@@ -465,7 +475,7 @@ local view, catcher, keys, anchor
 local rings = {}
 -- The centre circle, the pointer and the rest round the sockets
 -- (Ring.NewChrome), and the hub's words.
-local chrome, nameText, subText, hubSpeaker
+local chrome, nameText, subText, hubSpeaker, hubClose
 -- Closing by itself: when the mouse last moved, and where it was.
 local idleSince, idleX, idleY = 0, 0, 0
 
@@ -524,7 +534,7 @@ local function setCenter()
         -- "Cancel" over the centre, else just the set's name.
         if state.cancel then
             nameText:SetText(L["Cancel"])
-            nameText:SetTextColor(ink("VALUE"))
+            nameText:SetTextColor(ink("BAD"))
         else
             nameText:SetText(state.set == "A" and L["Emotes"] or L["Secondary Emotes"])
             nameText:SetTextColor(ink("LABEL"))
@@ -534,8 +544,13 @@ local function setCenter()
     -- Stacked in the middle: the speaker (an emote you can hear), the name, the
     -- target.
     local speaker = entry ~= nil and entry.voice == true
+    -- Cancel looks unlike the rest: red, an x above it, and the hub's rim in
+    -- red too while the mouse is over it.
+    local cancel = entry == nil and state.cancel == true
     local nameY, subY, speakerY = 0, -9, 0
-    if speaker and sub then
+    if cancel then
+        nameY = -6
+    elseif speaker and sub then
         speakerY, nameY, subY = 21, 2, -15
     elseif speaker then
         speakerY, nameY = 10, -7
@@ -550,6 +565,12 @@ local function setCenter()
     hubSpeaker:SetPoint("CENTER", view, "CENTER", 0, speakerY)
     hubSpeaker:SetShown(speaker)
     subText:SetShown(sub)
+    hubClose:ClearAllPoints()
+    hubClose:SetPoint("CENTER", view, "CENTER", 0, 10)
+    hubClose:SetVertexColor(ink("BAD"))
+    hubClose:SetShown(cancel)
+    Ring.PaintChrome(chrome, state.set)
+    if cancel then chrome.rim:SetVertexColor(ink("BAD")) end
 end
 
 local function selectSlot(i)
@@ -1043,6 +1064,10 @@ function Wheel.Build()
     hubSpeaker:SetSize(16, 16)
     ns.Emotes.SetSpeaker(hubSpeaker)          -- in its own colors
     hubSpeaker:Hide()
+    hubClose = view:CreateTexture(nil, "OVERLAY")
+    hubClose:SetTexture(API.Media("ui-close.png"))
+    hubClose:SetSize(12, 12)
+    hubClose:Hide()
     subText = API.Text(view, "small", "CENTER")
     subText:SetPoint("CENTER", view, "CENTER", 0, -9)
     subText:SetWordWrap(false)

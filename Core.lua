@@ -129,7 +129,7 @@ function ns.NoTargetKey()
 end
 
 -- ---------------------------------------------------------------------
--- Own saved data (account-wide): the two sets and custom emotes
+-- Own saved data: each character's two sets, and the account's custom emotes
 -- ---------------------------------------------------------------------
 
 ns.MIN_SLOTS, ns.MAX_SLOTS = 2, 12
@@ -140,7 +140,7 @@ ns.SETS = { "A", "B" }
 local DEFAULT_SETS = {
     A = { count = 8, slots = { "token:HELLO", "token:BOW", "token:NOD", "token:NO",
                                "token:LAUGH", "token:CHEER", "token:THANK", "token:BYE" } },
-    B = { count = 8, slots = { "token:POINT", "token:FLEX", "token:ROAR", "token:CHICKEN",
+    B = { count = 8, slots = { "token:WAVE", "token:SALUTE", "token:FLEX", "token:CHICKEN",
                                "token:JOKE", "token:DANCE", "token:CRY", "token:KISS" } },
 }
 
@@ -155,27 +155,36 @@ local function clampCount(n)
     return math.max(ns.MIN_SLOTS, math.min(ns.MAX_SLOTS, n))
 end
 
+-- DaylightUIEmotesDB (account): custom emotes, shared by every character.
+-- DaylightUIEmotesCharDB (each character): the two sets.
 function ns.InitDB()
     local db = type(DaylightUIEmotesDB) == "table" and DaylightUIEmotesDB or {}
     DaylightUIEmotesDB = db
-    db.version = 1
-    if type(db.sets) ~= "table" then db.sets = {} end
+    local char = type(DaylightUIEmotesCharDB) == "table" and DaylightUIEmotesCharDB or {}
+    DaylightUIEmotesCharDB = char
+    -- Sets used to be the account's. The first character to log in after that
+    -- changed keeps them; the rest start from the defaults.
+    if type(char.sets) ~= "table" then
+        char.sets = type(db.sets) == "table" and db.sets or {}
+    end
+    db.sets = nil
+    db.version, char.version = 2, 1
     for _, id in ipairs(ns.SETS) do
-        local set = db.sets[id]
+        local set = char.sets[id]
         if type(set) ~= "table" then
             set = copy(DEFAULT_SETS[id])
-            db.sets[id] = set
+            char.sets[id] = set
         end
         set.count = clampCount(set.count)
         if type(set.slots) ~= "table" then set.slots = {} end
     end
     if type(db.custom) ~= "table" then db.custom = {} end
     db.nextCustom = tonumber(db.nextCustom) or 1
-    ns.db = db
+    ns.db, ns.char = db, char
 end
 
 function ns.GetSet(id)
-    return ns.db and ns.db.sets[id]
+    return ns.char and ns.char.sets[id]
 end
 
 function ns.SetCount(id, n)
@@ -199,12 +208,63 @@ function ns.SwapSlots(id, a, b)
     ns.Changed()
 end
 
--- Back to the set's first emotes and slot count. Custom emotes stay in the
--- list; they only leave this set.
-function ns.ResetSet(id)
-    if not ns.db or not DEFAULT_SETS[id] then return end
-    ns.db.sets[id] = copy(DEFAULT_SETS[id])
+-- Ready-made sets for the editor's Load menu, each 8 emotes clockwise from the
+-- top. "default" is the set's own default (DEFAULT_SETS), so it differs by set.
+ns.PRESETS = {
+    { id = "default", label = "Default" },
+    { id = "social", label = "Social", slots = { "token:WAVE", "token:HELLO", "token:BOW", "token:NOD",
+                                                  "token:NO", "token:LAUGH", "token:THANK", "token:BYE" } },
+    { id = "party", label = "Party", slots = { "token:CHARGE", "token:ATTACKMYTARGET", "token:INCOMING",
+                                                "token:HELPME", "token:HEALME", "token:OOM", "token:FOLLOW",
+                                                "token:WAIT" } },
+    { id = "fun", label = "Fun", slots = { "token:DANCE", "token:JOKE", "token:FLEX", "token:CHICKEN",
+                                            "token:KISS", "token:HUG", "token:CRY", "token:ROAR" } },
+}
+
+-- What a set held before its last load, for the Load menu's Previous.
+function ns.HasPrevious(id)
+    return ns.char ~= nil and type(ns.char.previous) == "table" and type(ns.char.previous[id]) == "table"
+end
+
+local function sameSet(a, b)
+    if type(a) ~= "table" or type(b) ~= "table" or a.count ~= b.count then return false end
+    for i = 1, a.count do
+        if a.slots[i] ~= b.slots[i] then return false end
+    end
+    return true
+end
+
+-- The set a preset would load (an ns.PRESETS id, or "previous"), or nil.
+local function presetSet(id, presetId)
+    if presetId == "previous" then
+        return ns.HasPrevious(id) and copy(ns.char.previous[id]) or nil
+    elseif presetId == "default" then
+        return copy(DEFAULT_SETS[id])
+    end
+    for _, p in ipairs(ns.PRESETS) do
+        if p.id == presetId and p.slots then return { count = #p.slots, slots = copy(p.slots) } end
+    end
+end
+
+-- True when the set already holds what the preset would load.
+function ns.IsPresetLoaded(id, presetId)
+    if not ns.char or not DEFAULT_SETS[id] then return false end
+    return sameSet(ns.char.sets[id], presetSet(id, presetId))
+end
+
+-- Fills the set from a preset (an ns.PRESETS id, or "previous"). The set as it
+-- was is kept as its Previous, so loading Previous swaps back and forth and
+-- nothing is lost. Custom emotes stay in the list; they only leave this set.
+function ns.LoadPreset(id, presetId)
+    if not ns.char or not DEFAULT_SETS[id] then return false end
+    if type(ns.char.previous) ~= "table" then ns.char.previous = {} end
+    local new = presetSet(id, presetId)
+    -- Loading what's already there would only overwrite Previous with it.
+    if not new or sameSet(ns.char.sets[id], new) then return false end
+    ns.char.previous[id] = copy(ns.char.sets[id])
+    ns.char.sets[id] = new
     ns.Changed()
+    return true
 end
 
 -- Custom emotes: { label, text, icon }. Returns the new entry id.
@@ -224,11 +284,13 @@ function ns.UpdateCustom(id, label, text, icon)
     ns.Changed()
 end
 
+-- Other characters' sets may still name it: there it reads as an empty slot.
+-- Ids are never reused, so it can't turn into another emote.
 function ns.RemoveCustom(id)
     ns.db.custom[id] = nil
     local entry = "custom:" .. id
     for _, setId in ipairs(ns.SETS) do
-        local slots = ns.db.sets[setId].slots
+        local slots = ns.GetSet(setId).slots
         for i = 1, ns.MAX_SLOTS do
             if slots[i] == entry then slots[i] = nil end
         end

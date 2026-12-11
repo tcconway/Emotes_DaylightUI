@@ -15,57 +15,66 @@ local ICONS = ns.MEDIA .. "Emotes\\"
 Emotes.ICONS = ICONS
 
 -- kind: "anim" plays an animation, "voice" an animation with a voice line.
+-- retail: added after the original game, so other clients (Classic, WoW:
+-- Forever) list them but don't play them; they're hidden there.
 Emotes.featured = {
-    { token = "WAVE", kind = "anim" },
-    { token = "HELLO", kind = "voice" },
-    { token = "BYE", kind = "voice" },
-    { token = "THANK", kind = "voice" },
-    { token = "WELCOME", kind = "voice" },
-    { token = "BOW", kind = "anim" },
-    { token = "SALUTE", kind = "anim" },
-    { token = "CHEER", kind = "voice" },
-    { token = "APPLAUD", kind = "anim" },
-    { token = "CLAP", kind = "anim" },
-    { token = "CONGRATULATE", kind = "voice" },
-    { token = "DANCE", kind = "anim" },
-    { token = "LAUGH", kind = "anim" },
-    { token = "JOKE", kind = "voice" },
-    { token = "KISS", kind = "anim" },
-    { token = "HUG", kind = "anim" },
-    { token = "FLIRT", kind = "voice" },
-    { token = "SHY", kind = "anim" },
-    { token = "FLEX", kind = "anim" },
-    { token = "ROAR", kind = "anim" },
-    { token = "CHICKEN", kind = "anim" },
-    { token = "RUDE", kind = "anim" },
-    { token = "RASP", kind = "voice" },
-    { token = "CRY", kind = "anim" },
-    { token = "BEG", kind = "anim" },
-    { token = "POINT", kind = "anim" },
-    { token = "NOD", kind = "voice" },
-    { token = "NO", kind = "voice" },
-    { token = "SHRUG", kind = "anim" },
-    { token = "TALK", kind = "anim" },
-    { token = "EAT", kind = "anim" },
-    { token = "SIT", kind = "anim" },
-    { token = "STAND", kind = "anim" },
-    { token = "KNEEL", kind = "anim" },
-    { token = "SLEEP", kind = "anim" },
-    { token = "LEAN", kind = "anim" },
-    { token = "TRAIN", kind = "voice" },
-    { token = "CHARGE", kind = "voice" },
-    { token = "ATTACKMYTARGET", kind = "voice" },
-    { token = "OPENFIRE", kind = "voice" },
-    { token = "INCOMING", kind = "voice" },
-    { token = "FLEE", kind = "voice" },
-    { token = "FOLLOW", kind = "voice" },
-    { token = "WAIT", kind = "voice" },
-    { token = "HELPME", kind = "voice" },
-    { token = "HEALME", kind = "voice" },
-    { token = "OOM", kind = "voice" },
-    { token = "FORTHEALLIANCE", kind = "voice", faction = "Alliance" },
-    { token = "FORTHEHORDE", kind = "voice", faction = "Horde" },
+    -- Common
+    { token = "WAVE", kind = "anim", group = "common" },
+    { token = "HELLO", kind = "voice", group = "common" },
+    { token = "WELCOME", kind = "voice", group = "common" },
+    { token = "BOW", kind = "anim", group = "common" },
+    { token = "SALUTE", kind = "anim", group = "common" },
+    { token = "NOD", kind = "voice", group = "common" },
+    { token = "NO", kind = "voice", group = "common" },
+    { token = "SHRUG", kind = "anim", group = "common" },
+    { token = "TALK", kind = "anim", group = "common" },
+    { token = "POINT", kind = "anim", group = "common" },
+    { token = "LAUGH", kind = "anim", group = "common" },
+    { token = "CHEER", kind = "voice", group = "common" },
+    { token = "APPLAUD", kind = "anim", group = "common" },
+    { token = "CLAP", kind = "anim", group = "common" },
+    { token = "CONGRATULATE", kind = "voice", group = "common" },
+    { token = "THANK", kind = "voice", group = "common" },
+    { token = "BYE", kind = "voice", group = "common" },
+    { token = "SIT", kind = "anim", group = "common" },
+    { token = "STAND", kind = "anim", group = "common" },
+    { token = "KNEEL", kind = "anim", group = "common" },
+    { token = "LEAN", kind = "anim", group = "common", retail = true },
+    { token = "SLEEP", kind = "anim", group = "common" },
+    -- Party
+    { token = "CHARGE", kind = "voice", group = "party" },
+    { token = "ATTACKMYTARGET", kind = "voice", group = "party" },
+    { token = "OPENFIRE", kind = "voice", group = "party" },
+    { token = "INCOMING", kind = "voice", group = "party" },
+    { token = "FLEE", kind = "voice", group = "party" },
+    { token = "FOLLOW", kind = "voice", group = "party" },
+    { token = "WAIT", kind = "voice", group = "party" },
+    { token = "HELPME", kind = "voice", group = "party" },
+    { token = "HEALME", kind = "voice", group = "party" },
+    { token = "OOM", kind = "voice", group = "party" },
+    { token = "FORTHEALLIANCE", kind = "voice", group = "party", faction = "Alliance", retail = true },
+    { token = "FORTHEHORDE", kind = "voice", group = "party", faction = "Horde", retail = true },
+    -- Fun
+    { token = "DANCE", kind = "anim", group = "fun" },
+    { token = "JOKE", kind = "voice", group = "fun" },
+    { token = "FLIRT", kind = "voice", group = "fun" },
+    { token = "KISS", kind = "anim", group = "fun" },
+    { token = "HUG", kind = "anim", group = "fun" },
+    { token = "SHY", kind = "anim", group = "fun" },
+    { token = "FLEX", kind = "anim", group = "fun" },
+    { token = "ROAR", kind = "anim", group = "fun" },
+    { token = "CHICKEN", kind = "anim", group = "fun" },
+    { token = "RASP", kind = "voice", group = "fun" },
+    { token = "RUDE", kind = "anim", group = "fun" },
+    { token = "CRY", kind = "anim", group = "fun" },
+    { token = "BEG", kind = "anim", group = "fun" },
+    { token = "EAT", kind = "anim", group = "fun" },
+    { token = "TRAIN", kind = "voice", group = "fun" },
 }
+
+-- WoW: Forever is WOW_PROJECT_CAMELOT; only the main game is
+-- WOW_PROJECT_MAINLINE.
+local IS_RETAIL = WOW_PROJECT_ID ~= nil and WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 
 local featuredBy = {}
 for _, e in ipairs(Emotes.featured) do featuredBy[e.token] = e end
@@ -128,6 +137,7 @@ end
 function Emotes.IsAvailable(token)
     local e = featuredBy[token]
     if e and e.faction and e.faction ~= UnitFactionGroup("player") then return false end
+    if e and e.retail and not IS_RETAIL then return false end
     return Emotes.Exists(token)
 end
 
@@ -210,11 +220,15 @@ function Emotes.Resolve(entry)
     end
 end
 
--- Lists for the picker. Each entry: { entry, label, icon, command }.
-function Emotes.FeaturedList()
+-- The picker's tabs of hand-picked emotes, each in the order you'd use them.
+Emotes.GROUPS = { "common", "party", "fun" }
+
+-- Lists for the picker. Each entry: { entry, label, icon, command }. group:
+-- one of Emotes.GROUPS, or nil for every hand-picked emote.
+function Emotes.FeaturedList(group)
     local out = {}
     for _, e in ipairs(Emotes.featured) do
-        if Emotes.IsAvailable(e.token) then
+        if (group == nil or e.group == group) and Emotes.IsAvailable(e.token) then
             out[#out + 1] = { entry = "token:" .. e.token, label = Emotes.Label(e.token),
                               icon = Emotes.TokenIcon(e.token), command = Emotes.Command(e.token),
                               voice = Emotes.HasVoice(e.token) }
