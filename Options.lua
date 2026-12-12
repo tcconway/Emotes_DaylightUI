@@ -58,6 +58,8 @@ ns.OPTIONS = { pages = {
                     { type = "button", label = "Place the wheel", text = "Unlock frames", func = unlock,
                       desc = "Opens Unlock Frames, where the Emote Wheel's handle sets its spot.",
                       hidden = function(get) return get("openAt") ~= "fixed" end },
+                    { type = "toggle", key = "showIcons", label = "Show icons",
+                      desc = "Off, each emote on the wheel shows its name instead of its picture." },
                     { type = "slider", key = "scale", label = "Size", min = 0.5, max = 2, step = 0.05, unit = "%" },
                     { type = "dropdown", key = "altScheme", label = "Secondary Emotes color",
                       desc = "While your Secondary Emotes show, the ring round the middle, the pointer and the emote you aim at turn this color.",

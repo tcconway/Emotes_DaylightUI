@@ -25,7 +25,7 @@ Each set holds 2 to 12 emotes, and every character has its own sets. You can use
 
 Open them with `/dui emotes`, or from Daylight UI's options window under **Plugins > Emotes**:
 
-- **Settings:** your key, trigger, Secondary Emotes key, where it opens, size and look.
+- **Settings:** your key, trigger, Secondary Emotes key, where it opens, size, icons or names, and look.
 - **Emote sets:** your Emotes and Secondary Emotes (click a slot, pick from the list, drag to reorder), plus your
   custom emotes. **Load** fills a set with 8 emotes in one go (Default, Social, Party or Fun); its Previous puts back what was there before. Pick from the Common, Party (callouts like Help me and Incoming) and Fun lists, All, or your Custom ones; typing searches every emote, your own too.
 

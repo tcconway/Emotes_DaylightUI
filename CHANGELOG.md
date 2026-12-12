@@ -16,4 +16,5 @@ New
 * Every character has its own sets. Custom emotes are shared by all your characters.
 * Load fills a wheel with 8 emotes in one go: Default, Social, Party or Fun. Previous puts back what was there before.
 * A small speaker marks the emotes you can hear.
+* Rather read names than icons? Turn off Show icons.
 * Prefer flicking? Switch the trigger to Hold & release.

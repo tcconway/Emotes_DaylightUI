@@ -47,6 +47,7 @@ ns.DEFAULTS = {
     altKey = "SHIFT",      -- "SHIFT" | "SPACE" | "CTRL" | "ALT"
     scale = 1,             -- 1 = 100%
     sound = true,
+    showIcons = true,      -- off, each socket shows the emote's name instead
     autoCloseOn = true,    -- the wheel closes by itself once the mouse rests...
     autoClose = 5,         -- ...for this many seconds
     -- Secondary Emotes' color: "good" (Daylight green) | "shift" (the accent's

@@ -264,7 +264,7 @@ function Ring.PaintSocket(s, entry, lit, dim, instant)
     lit = lit and entry ~= nil
     local r, g, b, a = card("window")
     s.disc:SetVertexColor(r, g, b, min(1, (a or 1) + 0.05))
-    if entry and entry.icon then
+    if entry and entry.icon and ns.Get("showIcons") then
         s.icon:SetTexture(entry.icon)
         s.icon:Show()
         s.word:Hide()
