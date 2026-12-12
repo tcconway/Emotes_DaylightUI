@@ -1,4 +1,4 @@
-Emotes (DaylightUI Plugin) 0.1.0
+Emotes (DaylightUI Plugin) 1.0.0
 ================================
 
 Reminder:
