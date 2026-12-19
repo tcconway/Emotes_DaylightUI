@@ -16,6 +16,9 @@ A radial emote wheel for World of Warcraft: Forever, in Daylight UI's style. It 
 - A small **speaker** marks emotes you can hear: spoken lines (/cheer, /hello) and sounds (/laugh, /chicken).
 - It wears Daylight UI's look: its sockets, your accent, and a hover trace like its buttons': two
   accent lines run round the emote you aim at.
+- **Play with a controller?** Pick a button under **Controller** in the settings (it shows once the game's
+  controller support is on). Hold it, aim with the right stick, let go. The left trigger shows your Secondary
+  Emotes, the right trigger leaves your target out, and B cancels.
 - Prefer flicking? Set **Trigger** to *Hold & release*: hold the key, aim, let go.
 
 Each set holds 2 to 12 emotes, and every character has its own sets. You can use any game emote, or write your own custom ones, such as
@@ -25,7 +28,8 @@ Each set holds 2 to 12 emotes, and every character has its own sets. You can use
 
 Open them with `/dui emotes`, or from Daylight UI's options window under **Plugins > Emotes**:
 
-- **Settings:** your key, trigger, Secondary Emotes key, where it opens, size, icons or names, and look.
+- **Settings:** your key, trigger, Secondary Emotes key, where it opens, size, icons or names, look, and your
+  controller's button.
 - **Emote sets:** your Emotes and Secondary Emotes (click a slot, pick from the list, drag to reorder), plus your
   custom emotes. **Load** fills a set with 8 emotes in one go (Default, Social, Party or Fun); its Previous puts back what was there before. Pick from the Common, Party (callouts like Help me and Incoming) and Fun lists, All, or your Custom ones; typing searches every emote, your own too.
 

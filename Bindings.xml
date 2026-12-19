@@ -3,4 +3,8 @@
 	<Binding name="DAYLIGHTUI_EMOTES_WHEEL" runOnUp="true" category="ADDONS">
 		if DaylightUIEmotes_OnKey then DaylightUIEmotes_OnKey(keystate) end
 	</Binding>
+	<!-- The controller's button, set in the settings (Pad.lua binds it): hold, aim with the stick, let go. -->
+	<Binding name="DAYLIGHTUI_EMOTES_PAD" runOnUp="true" category="ADDONS" hidden="true">
+		if DaylightUIEmotes_OnPad then DaylightUIEmotes_OnPad(keystate) end
+	</Binding>
 </Bindings>

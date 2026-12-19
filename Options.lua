@@ -14,6 +14,8 @@ local function unlock()
     end
 end
 
+local function noPad() return not ns.Pad.Enabled() end
+
 ns.OPTIONS = { pages = {
     {
         id = "wheel",
@@ -47,6 +49,16 @@ ns.OPTIONS = { pages = {
                     { type = "slider", key = "autoClose", label = "Close after (seconds)", min = 1, max = 30, step = 1,
                       desc = "How long the mouse can rest before the wheel closes.",
                       disabled = function(get) return get("trigger") == "hold" or not get("autoCloseOn") end },
+                },
+            },
+            {
+                -- Only with a controller: the game's controller support is on.
+                label = "Controller",
+                items = {
+                    { type = "custom", label = "Controller button", build = Editor.BuildPadRow, fits = true,
+                      update = Editor.UpdatePadRow, height = Editor.PadRowHeight, hidden = noPad },
+                    { type = "toggle", key = "padBuzz", label = "Vibration",
+                      desc = "The controller taps lightly as the stick reaches an emote.", hidden = noPad },
                 },
             },
             {

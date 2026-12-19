@@ -50,6 +50,7 @@ ns.DEFAULTS = {
     showIcons = true,      -- off, each socket shows the emote's name instead
     autoCloseOn = true,    -- the wheel closes by itself once the mouse rests...
     autoClose = 5,         -- ...for this many seconds
+    padBuzz = true,        -- a controller taps as the stick reaches an emote
     -- Secondary Emotes' color: "good" (Daylight green) | "shift" (the accent's
     -- opposite hue) | "custom"
     altScheme = "good",
@@ -156,7 +157,8 @@ local function clampCount(n)
     return math.max(ns.MIN_SLOTS, math.min(ns.MAX_SLOTS, n))
 end
 
--- DaylightUIEmotesDB (account): custom emotes, shared by every character.
+-- DaylightUIEmotesDB (account): custom emotes, shared by every character, and
+-- the controller's button (padButton).
 -- DaylightUIEmotesCharDB (each character): the two sets.
 function ns.InitDB()
     local db = type(DaylightUIEmotesDB) == "table" and DaylightUIEmotesDB or {}

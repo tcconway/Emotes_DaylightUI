@@ -1,6 +1,6 @@
 -- The settings' own drawings (Daylight UI "custom" rows): the key capture row,
--- the two sets' slot editors (each a wheel like the real one) and custom
--- emotes.
+-- the controller's, the two sets' slot editors (each a wheel like the real one)
+-- and custom emotes.
 -- Everything is drawn with DaylightUI.API widgets so it sits in the page like
 -- its own rows.
 local _, ns = ...
@@ -214,6 +214,142 @@ function Editor.UpdateKeyRow()
     keyRow.warn:SetText(warn or "")
     keyRow.warn:SetShown(warn ~= nil)
     if wasShown ~= (warn ~= nil) or (warn and warn ~= oldText) then relayout() end
+end
+
+-- ---------------------------------------------------------------------
+-- Controller row: "Wheel button  [ Left stick press ]  Clear"
+-- ---------------------------------------------------------------------
+
+local padRow
+-- A line under the row after setting a button, as under the key row.
+local padMessage
+
+local function stopPadCapture(b)
+    b.capturing, b.pending = false, nil
+    ns.Keys.capturing = false
+    ns.Keys.Quiet()
+    if not InCombatLockdown() then
+        pcall(b.EnableGamePadButton, b, false)
+        b:EnableKeyboard(false)
+        pcall(b.SetPropagateKeyboardInput, b, true)
+    end
+    Editor.UpdatePadRow()
+end
+
+function Editor.BuildPadRow(row)
+    padRow = row
+    row.title = text(row, "body", "TEXT")
+    row.title:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -6)
+    row.title:SetText(L["Wheel button"])
+    row.note = text(row, "small", "LABEL", "LEFT")
+    row.note:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -34)
+    row.note:SetPoint("RIGHT", row, "RIGHT", -PAD, 0)
+    row.note:SetWordWrap(true)
+    row.warn = text(row, "small", "WARN", "LEFT")
+    row.warn:SetPoint("TOPLEFT", row.note, "BOTTOMLEFT", 0, -4)
+    row.warn:SetPoint("RIGHT", row, "RIGHT", -PAD, 0)
+    row.warn:SetWordWrap(true)
+    row.warn:Hide()
+
+    local clear = API.Button(row, L["Clear"], 24)
+    clear:SetSize(70, 24)
+    clear:SetPoint("TOPRIGHT", row, "TOPRIGHT", -PAD, -4)
+    clear:SetScript("OnClick", function()
+        local ok, why = ns.Pad.Bind(nil)
+        padMessage = nil
+        if not ok and why then ns.Print(why) end
+        Editor.UpdatePadRow()
+    end)
+
+    local b = API.Button(row, "", 24)
+    b:SetSize(130, 24)
+    b:SetPoint("RIGHT", clear, "LEFT", -8, 0)
+    b:SetScript("OnClick", function(self)
+        if self.capturing then
+            if not self.pending then stopPadCapture(self) end
+            return
+        end
+        if InCombatLockdown() then
+            ns.Print(L["Keys can't be changed in combat."])
+            return
+        end
+        if not self.EnableGamePadButton then return end
+        self.capturing, padMessage = true, nil
+        ns.Keys.capturing = true
+        -- The keyboard only for Esc
+        pcall(self.SetPropagateKeyboardInput, self, false)
+        self:EnableKeyboard(true)
+        pcall(self.EnableGamePadButton, self, true)
+        Editor.UpdatePadRow()
+    end)
+    b:SetScript("OnKeyDown", function(self, key)
+        if self.capturing and key == "ESCAPE" then stopPadCapture(self) end
+    end)
+    -- As with the key: read on its way down, bound once it's let go. Returning
+    -- false keeps the press from the game.
+    pcall(b.SetScript, b, "OnGamePadButtonDown", function(self, button)
+        if not self.capturing then return true end
+        if button == "PAD2" then
+            stopPadCapture(self)
+        elseif ns.Pad.Allowed(button) then
+            if not self.pending then
+                self.pending = button
+                buttonText(self, ns.Pad.Name(button))
+            end
+        else
+            padMessage = string.format(L["%s can't open the wheel. Press another button."], ns.Pad.Name(button))
+            Editor.UpdatePadRow()
+        end
+        return false
+    end)
+    pcall(b.SetScript, b, "OnGamePadButtonUp", function(self, button)
+        if not self.capturing or button ~= self.pending then return true end
+        stopPadCapture(self)
+        local ok, info = ns.Pad.Bind(button)
+        if ok then
+            padMessage = info and string.format(L["It was %s. It opens the wheel now."], info) or nil
+        else
+            padMessage = info
+        end
+        Editor.UpdatePadRow()
+        return false
+    end)
+    b:HookScript("OnHide", function(self) if self.capturing then stopPadCapture(self) end end)
+    -- A fight starting: the last moment it may give the keyboard back
+    b:RegisterEvent("PLAYER_REGEN_DISABLED")
+    b:SetScript("OnEvent", function(self) if self.capturing then stopPadCapture(self) end end)
+    b:HookScript("OnEnter", function(self)
+        tooltip(self, L["Wheel button"], { L["Click, then press a button on the controller. A, B and the triggers can't be used."],
+                                           L["B or Esc stops listening."] })
+    end)
+    b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    row.capture = b
+    Editor.UpdatePadRow()
+end
+
+function Editor.PadRowHeight()
+    if not padRow then return 72 end
+    local h = 40 + max(12, math.ceil(padRow.note:GetStringHeight() or 0))
+    if padRow.warn:IsShown() then h = h + 4 + max(12, math.ceil(padRow.warn:GetStringHeight() or 0)) end
+    return h
+end
+
+function Editor.UpdatePadRow()
+    if not padRow then return end
+    local b = padRow.capture
+    if not (b.capturing and b.pending) then
+        buttonText(b, b.capturing and L["Press a button..."] or ns.Pad.Name(ns.Pad.Button()))
+    end
+    -- The triggers as this controller names them
+    padRow.note:SetText(string.format(
+        L["Hold it, aim with the right stick, let go. Hold %s for your Secondary Emotes, %s to leave your target out. B cancels."],
+        ns.Pad.Name(ns.Pad.SECONDARY), ns.Pad.Name(ns.Pad.NO_TARGET)))
+    local warn = padRow.warn
+    local wasShown, oldText = warn:IsShown(), warn:GetText()
+    warn:SetTextColor(ink("WARN"))
+    warn:SetText(padMessage or "")
+    warn:SetShown(padMessage ~= nil)
+    if wasShown ~= (padMessage ~= nil) or (padMessage and padMessage ~= oldText) then relayout() end
 end
 
 -- ---------------------------------------------------------------------

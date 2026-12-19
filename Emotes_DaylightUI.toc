@@ -2,7 +2,7 @@
 ## Title: Emotes (DaylightUI Plugin)
 ## Notes: A radial emote wheel in Daylight UI's style. Press a key, click an emote. Hold Shift for your Secondary Emotes.
 ## Author: tcconway
-## Version: 1.0.0
+## Version: 1.1.0
 ## X-Website: https://github.com/tcconway/Emotes_DaylightUI
 ## IconTexture: Interface\AddOns\Emotes_DaylightUI\Media\icon.tga
 ## Dependencies: DaylightUI
@@ -16,6 +16,7 @@ Media\Emotes\Icons.lua
 Core.lua
 Data\Emotes.lua
 Keys.lua
+Pad.lua
 Wheel.lua
 Editor.lua
 Options.lua

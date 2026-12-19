@@ -6,7 +6,9 @@
 -- Emotes key (Shift by default) to show the Secondary Emotes (set B); let go
 -- for the Emotes (set A). Right-click on the wheel or Esc closes. Clicks
 -- outside the wheel go to the game (target someone while it's open). In "Hold &
--- release" mode the key-up performs the aimed emote, or cancels.
+-- release" mode the key-up performs the aimed emote, or cancels. Opened with a
+-- controller (state.pad, see Pad.lua) it's always Hold & release, aimed with
+-- the right stick.
 local _, ns = ...
 if ns.off then return end
 local L, API = ns.L, ns.API
@@ -464,6 +466,9 @@ local state = {
     -- drag: the left button is down on the centre: { x, y = the mouse then, cx,
     -- cy = the wheel's middle then, moved = it's a drag, no longer a click }.
     drag = nil,
+    -- pad: opened with the controller's button. padHeld: that button has been
+    -- seen down, so seeing it up means it was let go.
+    pad = false, padHeld = false,
 }
 
 local function resetHub()
@@ -581,7 +586,10 @@ local function selectSlot(i)
         if old then Ring.PaintSocket(old, old.entry, false) end
         local new = i and ring.sockets[i]
         if new and not new.entry then i, new = nil, nil end
-        if new then Ring.PaintSocket(new, new.entry, true) end
+        if new then
+            Ring.PaintSocket(new, new.entry, true)
+            if state.pad then ns.Pad.Buzz() end
+        end
     end
     state.selected = i
     setCenter()
@@ -616,10 +624,15 @@ local function isDown(mod)
     return false
 end
 
-local function altHeld() return isDown(ns.Get("altKey")) end
+local function altHeld()
+    if state.pad then return ns.Pad.Held(ns.Pad.SECONDARY) end
+    return isDown(ns.Get("altKey"))
+end
 
--- Whether the emote should leave your target out (ns.NoTargetKey is held).
+-- Whether the emote should leave your target out (ns.NoTargetKey is held, or
+-- the controller's right trigger).
 local function noTargetHeld()
+    if state.pad then return ns.Pad.Held(ns.Pad.NO_TARGET) end
     local down = isDown(ns.NoTargetKey())
     if not down then state.noTargetWait = false end
     return down and not state.noTargetWait
@@ -644,6 +657,12 @@ end
 local function aim()
     local ring = currentRing()
     if not ring or not ring.n then return nil end
+    if state.pad then
+        -- The stick at rest is the centre.
+        local x, y = ns.Pad.Aim()
+        if not x then return nil, nil, true end
+        return Ring.SlotAt(x, y, ring.n), atan2(y, x)
+    end
     local x, y = cursor()
     local cx, cy
     if state.originX then cx, cy = state.originX, state.originY else cx, cy = view:GetCenter() end
@@ -715,6 +734,16 @@ local function onUpdate(_, elapsed)
         setPropagate(keys, true)
     end
     if state.preview then return end
+
+    -- The button's release went elsewhere (a window opened meanwhile).
+    if state.pad then
+        if ns.Pad.Held(ns.Pad.Button()) then
+            state.padHeld = true
+        elseif state.padHeld then
+            Wheel.Release()
+            return
+        end
+    end
 
     updateDrag()
 
@@ -803,6 +832,11 @@ local function place()
         view:SetPoint("CENTER", anchor, "CENTER", 0, 0)
         return
     end
+    -- A controller has no mouse to open at.
+    if state.pad then
+        view:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        return
+    end
     moveTo(cursor())
 end
 
@@ -820,11 +854,21 @@ local function keysOn(on)
     keys:EnableKeyboard(not ok or propagates == true)
 end
 
-function Wheel.Open(mode)
+-- The wheel was closed, whichever way: the controller is the game's again.
+local function padDone()
+    if not state.pad then return end
+    state.pad, state.padHeld = false, false
+    ns.Pad.Stop()
+end
+
+-- pad: opened with the controller's button.
+function Wheel.Open(mode, pad)
     if state.open or not ns.db then return end
     Wheel.Build()
     if state.preview then Wheel.Preview(false) end
     state.mode = mode == "hold" and "hold" or "press"
+    state.pad, state.padHeld = pad == true, false
+    if state.pad then ns.Pad.Start() end
     state.open = true
     state.openedAt = GetTime()
     state.selected = nil
@@ -835,7 +879,7 @@ function Wheel.Open(mode)
     idleX, idleY = GetCursorPosition()
     layout()
     place()
-    if state.mode == "hold" and ns.Get("openAt") == "fixed" then
+    if state.mode == "hold" and ns.Get("openAt") == "fixed" and not state.pad then
         state.originX, state.originY = cursor()
     else
         state.originX, state.originY = nil, nil
@@ -863,6 +907,7 @@ end
 function Wheel.Close(picked)
     if not state.open then return end
     state.open = false
+    padDone()
     resetHub()
     state.closedAt = GetTime()
     catcher:Hide()
@@ -923,7 +968,17 @@ function Wheel.Release()
     Wheel.Close()
 end
 
+-- The controller's button: always Hold & release.
+function DaylightUIEmotes_OnPad(keystate)
+    if keystate == "down" then
+        if not state.open and not ns.Keys.IsQuiet() then Wheel.Open("hold", true) end
+    elseif state.open and state.pad then
+        Wheel.Release()
+    end
+end
+
 function DaylightUIEmotes_OnKey(keystate)
+    if state.open and state.pad then return end     -- the controller has it
     if keystate == "down" then
         if ns.Keys.IsQuiet() then return end
         if state.open then
@@ -1048,6 +1103,7 @@ function Wheel.Build()
     view:SetScript("OnHide", function()
         if state.open then
             state.open = false
+            padDone()
             state.closedAt = GetTime()
             catcher:Hide()
             keysOn(false)

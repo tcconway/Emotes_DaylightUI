@@ -11,6 +11,7 @@ DaylightUI:RegisterModule(ns.NAME, {
     OnEnable = function()
         ns.InitDB()
         ns.Keys.Init()
+        ns.Pad.Init()
         ns.Wheel.Init()
         if not ns.db.welcomed then
             ns.db.welcomed = true
